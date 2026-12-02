@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="assets/css/estilos.css">
     <link rel="stylesheet" href="assets/css/boton-navidad.css">
     <link rel="stylesheet" href="assets/css/menu-flotante.css?v=2">
+    <link rel="stylesheet" href="assets/css/index-redesign.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <!-- Fuentes -->
@@ -32,18 +33,21 @@
         rel="stylesheet">
 </head>
 
-<body>
+<body class="page-index">
     <div class="container">
         <header class="hero">
-            <h1 class="titulo-principal">Para ti, Rocío❤️</h1>
-            <p class="subtitulo">❤️Nuestro Nidito❤️</p>
-            <div class="fecha-especial">Rocío & Leonardo</div>
+            <div class="hero-brand">
+                <img src="galeria/icono.png" alt="OurCorner R&amp;L" class="hero-logo">
+            </div>
+            <h1 class="titulo-principal">Para ti, Rocío<i class="fa-solid fa-heart hero-heart" aria-hidden="true"></i></h1>
+            <p class="subtitulo">Nuestro Nidito</p>
+            <div class="fecha-especial">Rocío &amp; Leonardo</div>
         </header>
 
         <section class="intro">
             <p class="mensaje-intro">
                 Mi amor, esta página es para ti. Cada categoría guarda mensajes especiales
-                para acompañarte en cualquier momento. Léeme cuando lo necesites... 💕
+                para acompañarte en cualquier momento. Léeme cuando lo necesites...<i class="fa-solid fa-heart intro-heart" aria-hidden="true"></i>
             </p>
         </section>
 
@@ -53,42 +57,42 @@
             <div class="grid-categorias" role="navigation" aria-label="Categorías de mensajes">
                 <a href="views/mensajes.html?categoria=feliz" class="categoria-card feliz"
                     aria-label="Ver mensajes para cuando estés feliz">
-                    <div class="icono" role="img" aria-label="Emoji feliz">😄</div>
+                    <div class="icono" aria-hidden="true"><i class="fa-solid fa-face-laugh-beam"></i></div>
                     <h3>Cuando estés feliz</h3>
                     <p>Celebremos juntos tu alegría</p>
                 </a>
 
                 <a href="views/mensajes.html?categoria=triste" class="categoria-card triste"
                     aria-label="Ver mensajes para cuando estés triste">
-                    <div class="icono" role="img" aria-label="Emoji triste">😢</div>
+                    <div class="icono" aria-hidden="true"><i class="fa-solid fa-cloud-rain"></i></div>
                     <h3>Cuando estés triste</h3>
                     <p>Deja que te abrace con palabras</p>
                 </a>
 
                 <a href="views/mensajes.html?categoria=enojada" class="categoria-card enojada"
                     aria-label="Ver mensajes para cuando estés enojada">
-                    <div class="icono" role="img" aria-label="Emoji enojado">😤</div>
+                    <div class="icono" aria-hidden="true"><i class="fa-solid fa-fire"></i></div>
                     <h3>Cuando estés enojada</h3>
                     <p>Respira... aquí estoy para ti</p>
                 </a>
 
                 <a href="views/mensajes.html?categoria=amor" class="categoria-card amor"
                     aria-label="Ver mensajes sobre por qué te amo">
-                    <div class="icono" role="img" aria-label="Emoji corazón">❤️</div>
+                    <div class="icono" aria-hidden="true"><i class="fa-solid fa-heart"></i></div>
                     <h3>Por qué te amo</h3>
                     <p>Las razones nunca terminan</p>
                 </a>
 
                 <a href="views/mensajes.html?categoria=nostalgia" class="categoria-card nostalgia"
                     aria-label="Ver mensajes para cuando me extrañes">
-                    <div class="icono" role="img" aria-label="Emoji luna">🌙</div>
+                    <div class="icono" aria-hidden="true"><i class="fa-solid fa-moon"></i></div>
                     <h3>Cuando me extrañes</h3>
                     <p>Estoy más cerca de lo que piensas</p>
                 </a>
 
                 <a href="views/mensajes.html?categoria=motivacion" class="categoria-card motivacion"
                     aria-label="Ver mensajes motivacionales">
-                    <div class="icono" role="img" aria-label="Emoji músculo">💪</div>
+                    <div class="icono" aria-hidden="true"><i class="fa-solid fa-bolt"></i></div>
                     <h3>Cuando necesites fuerza</h3>
                     <p>Eres más fuerte de lo que crees</p>
                 </a>

@@ -1,0 +1,413 @@
+/* ==========================================================================
+   OURCORNER — REDISEÑO VISUAL (FASE 1: PÁGINA PRINCIPAL)
+   Aislado exclusivamente a body.page-index para no afectar otras vistas.
+   Paleta base: Rosa y Vino (#21091D, #50113E, #8D1E68, #D63B9B, #F18BCB, #FBE0F1)
+   ========================================================================== */
+
+body.page-index {
+    /* --- Paleta base (Rosa y Vino) --- */
+    --oc-vino-900: #21091D;
+    --oc-vino-800: #50113E;
+    --oc-vino-600: #8D1E68;
+    --oc-rosa-500: #D63B9B;
+    --oc-rosa-300: #F18BCB;
+    --oc-rosa-100: #FBE0F1;
+
+    /* --- Acentos de apoyo --- */
+    --oc-rojo-acento: #B52D50;
+    --oc-morado-acento: #8246C6;
+
+    /* --- Tokens semánticos: Tema Claro --- */
+    --oc-bg-pagina: linear-gradient(160deg, #FBE0F1 0%, #F5CCE6 50%, #EBDDFA 100%);
+    --oc-surface: rgba(255, 255, 255, 0.90);
+    --oc-surface-elevated: rgba(255, 255, 255, 0.96);
+    --oc-surface-soft: rgba(251, 224, 241, 0.72);
+
+    --oc-text: #21091D;
+    --oc-text-secondary: #5D2950;
+    --oc-text-muted: #7C4C70;
+    --oc-text-inverse: #FFFFFF;
+
+    --oc-title: #50113E;
+    --oc-subtitle: #8D1E68;
+
+    --oc-primary: #8D1E68;
+    --oc-primary-strong: #50113E;
+    --oc-accent: #D63B9B;
+    --oc-accent-soft: rgba(214, 59, 155, 0.12);
+
+    --oc-border: rgba(141, 30, 104, 0.14);
+    --oc-border-strong: rgba(214, 59, 155, 0.42);
+
+    --oc-shadow-sm: 0 4px 14px rgba(80, 17, 62, 0.08);
+    --oc-shadow-md: 0 10px 28px rgba(80, 17, 62, 0.11);
+    --oc-shadow-hover: 0 14px 32px rgba(141, 30, 104, 0.20);
+
+    --oc-hover-bg: rgba(214, 59, 155, 0.08);
+    --oc-active-bg: rgba(141, 30, 104, 0.16);
+    --oc-focus-ring: 0 0 0 3px rgba(214, 59, 155, 0.35);
+
+    background: var(--oc-bg-pagina);
+    color: var(--oc-text);
+}
+
+body.page-index.tema-oscuro {
+    --oc-bg-pagina: linear-gradient(160deg, #160D24 0%, #21091D 55%, #240A12 100%);
+    --oc-surface: rgba(48, 15, 42, 0.84);
+    --oc-surface-elevated: rgba(58, 17, 50, 0.92);
+    --oc-surface-soft: rgba(80, 17, 62, 0.45);
+
+    --oc-text: #FBE0F1;
+    --oc-text-secondary: #E7C3DB;
+    --oc-text-muted: #C79BB8;
+    --oc-text-inverse: #21091D;
+
+    --oc-title: #F18BCB;
+    --oc-subtitle: #FBE0F1;
+
+    --oc-primary: #D63B9B;
+    --oc-primary-strong: #F18BCB;
+    --oc-accent: #F18BCB;
+    --oc-accent-soft: rgba(241, 139, 203, 0.16);
+
+    --oc-border: rgba(241, 139, 203, 0.18);
+    --oc-border-strong: rgba(241, 139, 203, 0.48);
+
+    --oc-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.32);
+    --oc-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.42);
+    --oc-shadow-hover: 0 14px 34px rgba(214, 59, 155, 0.28);
+
+    --oc-hover-bg: rgba(241, 139, 203, 0.12);
+    --oc-active-bg: rgba(214, 59, 155, 0.24);
+    --oc-focus-ring: 0 0 0 3px rgba(241, 139, 203, 0.42);
+
+    background: var(--oc-bg-pagina);
+    color: var(--oc-text);
+}
+
+/* Contenedor en index: evitar fondo azul oscuro heredado en modo oscuro */
+body.page-index.tema-oscuro .container {
+    background: transparent;
+}
+
+/* ==========================================================================
+   ENCABEZADO PRINCIPAL (.hero)
+   ========================================================================== */
+body.page-index .hero {
+    background: var(--oc-surface-elevated);
+    border: 1px solid var(--oc-border);
+    border-radius: 22px;
+    padding: 22px 18px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--oc-shadow-md);
+    backdrop-filter: blur(12px);
+}
+
+body.page-index .hero-brand {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+}
+
+body.page-index .hero-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    padding: 3px;
+    background: var(--oc-surface-soft);
+    border: 1px solid var(--oc-border-strong);
+    box-shadow: var(--oc-shadow-sm);
+}
+
+body.page-index .titulo-principal {
+    font-family: var(--font-titulo);
+    font-size: clamp(2.15rem, 7vw, 3.2rem);
+    line-height: 1.15;
+    color: var(--oc-rojo-acento);
+    margin-bottom: 6px;
+    text-shadow: none;
+}
+
+body.page-index.tema-oscuro .titulo-principal {
+    color: #E87991;
+    text-shadow: 0 2px 18px rgba(232, 121, 145, 0.32);
+}
+
+body.page-index .titulo-principal .hero-heart {
+    font-size: 0.55em;
+    color: var(--oc-rojo-acento);
+    vertical-align: middle;
+    margin-left: 6px;
+}
+
+body.page-index.tema-oscuro .titulo-principal .hero-heart {
+    color: #E87991;
+}
+
+body.page-index .subtitulo {
+    font-family: var(--font-cuerpo);
+    font-size: clamp(1.2rem, 3.8vw, 1.45rem);
+    color: var(--oc-subtitle);
+    margin-bottom: 10px;
+}
+
+body.page-index .fecha-especial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--oc-accent-soft);
+    border: 1px solid var(--oc-border);
+    color: var(--oc-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+}
+
+body.page-index.tema-oscuro .fecha-especial {
+    color: var(--oc-rosa-100);
+}
+
+/* ==========================================================================
+   TARJETA DE BIENVENIDA (.intro)
+   ========================================================================== */
+body.page-index .intro {
+    background: var(--oc-surface);
+    border: 1px solid var(--oc-border);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 24px;
+    box-shadow: var(--oc-shadow-sm);
+    backdrop-filter: blur(10px);
+}
+
+body.page-index .mensaje-intro {
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--oc-text-secondary);
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+body.page-index .mensaje-intro .intro-heart {
+    color: var(--oc-accent);
+    margin-left: 4px;
+    font-size: 0.9em;
+}
+
+/* ==========================================================================
+   SECCIÓN DE CATEGORÍAS (.categorias / .grid-categorias)
+   ========================================================================== */
+body.page-index .categorias {
+    margin-bottom: 28px;
+}
+
+body.page-index .seccion-titulo {
+    font-family: var(--font-cuerpo);
+    font-size: clamp(1.55rem, 5vw, 2rem);
+    color: var(--oc-title);
+    text-align: center;
+    margin-bottom: 18px;
+    text-shadow: none;
+}
+
+body.page-index .grid-categorias {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+body.page-index .categoria-card {
+    background: var(--oc-surface-elevated);
+    border: 1px solid var(--oc-border);
+    border-radius: 18px;
+    padding: 16px 12px;
+    min-height: 132px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    color: var(--oc-text);
+    box-shadow: var(--oc-shadow-sm);
+    backdrop-filter: blur(10px);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+    will-change: auto;
+}
+
+body.page-index .categoria-card::before {
+    display: none;
+}
+
+body.page-index .categoria-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--oc-shadow-hover);
+    border-color: var(--oc-border-strong);
+    background: var(--oc-surface-elevated);
+}
+
+body.page-index .categoria-card:active {
+    transform: scale(0.98);
+    background: var(--oc-active-bg);
+}
+
+body.page-index .categoria-card:focus-visible {
+    outline: none;
+    box-shadow: var(--oc-shadow-sm), var(--oc-focus-ring);
+    border-color: var(--oc-accent);
+}
+
+/* Quitar bordes superiores de colores dispares heredados */
+body.page-index .categoria-card.feliz:hover,
+body.page-index .categoria-card.triste:hover,
+body.page-index .categoria-card.enojada:hover,
+body.page-index .categoria-card.amor:hover,
+body.page-index .categoria-card.nostalgia:hover,
+body.page-index .categoria-card.motivacion:hover {
+    border-top: 1px solid var(--oc-border-strong);
+}
+
+body.page-index .categoria-card .icono {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+    background: var(--oc-accent-soft);
+    color: var(--oc-primary);
+    border: 1px solid var(--oc-border);
+    animation: none;
+    transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+
+body.page-index .categoria-card:hover .icono {
+    transform: scale(1.08);
+    background: var(--oc-primary);
+    color: var(--oc-text-inverse);
+}
+
+body.page-index.tema-oscuro .categoria-card .icono {
+    color: var(--oc-rosa-300);
+}
+
+body.page-index.tema-oscuro .categoria-card:hover .icono {
+    background: var(--oc-accent);
+    color: var(--oc-vino-900);
+}
+
+body.page-index .categoria-card h3 {
+    font-family: var(--font-cuerpo);
+    font-size: 1.15rem;
+    line-height: 1.2;
+    color: var(--oc-title);
+    margin-bottom: 5px;
+    word-break: break-word;
+}
+
+body.page-index .categoria-card p {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--oc-text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 360px) {
+    body.page-index .container {
+        padding: 12px;
+    }
+
+    body.page-index .hero {
+        padding: 18px 14px 16px;
+    }
+
+    body.page-index .grid-categorias {
+        gap: 10px;
+    }
+
+    body.page-index .categoria-card {
+        padding: 14px 10px;
+        min-height: 122px;
+    }
+
+    body.page-index .categoria-card .icono {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+        margin-bottom: 8px;
+    }
+
+    body.page-index .categoria-card h3 {
+        font-size: 1.05rem;
+    }
+
+    body.page-index .categoria-card p {
+        font-size: 0.76rem;
+    }
+}
+
+@media (min-width: 640px) {
+    body.page-index .grid-categorias {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    body.page-index .categoria-card {
+        padding: 22px 16px;
+        min-height: 158px;
+    }
+
+    body.page-index .categoria-card .icono {
+        width: 48px;
+        height: 48px;
+        font-size: 1.3rem;
+        margin-bottom: 12px;
+    }
+
+    body.page-index .categoria-card h3 {
+        font-size: 1.3rem;
+    }
+
+    body.page-index .categoria-card p {
+        font-size: 0.88rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    body.page-index .hero {
+        padding: 28px 24px 24px;
+        margin-bottom: 18px;
+    }
+
+    body.page-index .intro {
+        padding: 20px 26px;
+        margin-bottom: 30px;
+    }
+
+    body.page-index .mensaje-intro {
+        font-size: 1.05rem;
+    }
+
+    body.page-index .grid-categorias {
+        gap: 20px;
+    }
+
+    body.page-index .categoria-card {
+        padding: 26px 20px;
+        min-height: 174px;
+    }
+}
