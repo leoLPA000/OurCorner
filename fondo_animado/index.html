@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Two Souls — Una experiencia romántica interactiva controlada por scroll.">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Two Souls</title>
+  <link rel="preload" as="image" href="assets/images/pose-01.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="page">
+    <section class="scroll-story" id="scroll-story" aria-label="Historia interactiva Two Souls">
+      <div class="stage" id="stage">
+        <header class="intro-overlay" id="intro-overlay">
+          <h1 class="brand-title">Two Souls</h1>
+          <p class="scroll-hint" id="scroll-hint">
+            <span>Desliza para acercarlos</span>
+            <svg class="scroll-arrow" width="18" height="24" viewBox="0 0 18 24" fill="none" aria-hidden="true">
+              <path d="M9 2V20M9 20L3 14M9 20L15 14" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </p>
+        </header>
+
+        <div class="canvas-frame" id="canvas-frame">
+          <canvas
+            id="scene-canvas"
+            class="scene-canvas"
+            role="img"
+            aria-label="Dos siluetas que se acercan progresivamente al desplazarse hasta abrazarse y besarse"
+          ></canvas>
+          <div class="ground-line" aria-hidden="true"></div>
+        </div>
+
+        <div class="ending-overlay" id="ending-overlay" aria-live="polite">
+          <!-- Edita libremente el mensaje final aquí -->
+          <p class="ending-message" id="ending-message">Al final, siempre encontramos el camino hacia el otro</p>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="noscript-notice">Activa JavaScript para disfrutar la experiencia interactiva Two Souls.</p>
+    </noscript>
+  </main>
+
+  <script defer src="js/image-manager.js"></script>
+  <script defer src="js/scroll-animation.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
