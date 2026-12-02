@@ -86,8 +86,92 @@ body.page-index.tema-oscuro {
 }
 
 /* Contenedor en index: evitar fondo azul oscuro heredado en modo oscuro */
+body.page-index .container {
+    position: relative;
+    z-index: 1;
+}
+
 body.page-index.tema-oscuro .container {
     background: transparent;
+}
+
+/* ==========================================================================
+   FONDO ANIMADO DE SILUETAS (sincronizado con el scroll)
+   Usa el mismo fondo del index; las siluetas permanecen en segundo plano.
+   ========================================================================== */
+body.page-index .fondo-animado-stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+body.page-index .fondo-animado-frame {
+    position: relative;
+    width: min(98vw, 1140px);
+    height: min(84vh, 84dvh, 780px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+body.page-index .fondo-animado-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.45s ease-out, filter 0.35s ease;
+}
+
+body.page-index .fondo-animado-canvas.is-ready {
+    opacity: 0.22;
+}
+
+body.page-index.tema-oscuro .fondo-animado-canvas.is-ready {
+    opacity: 0.18;
+    filter: invert(1) sepia(0.35) hue-rotate(285deg) saturate(1.5);
+}
+
+body.page-index .fondo-animado-ground {
+    position: absolute;
+    bottom: 2.3%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(82%, 780px);
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        rgba(141, 30, 104, 0) 0%,
+        rgba(141, 30, 104, 0.16) 22%,
+        rgba(141, 30, 104, 0.24) 50%,
+        rgba(141, 30, 104, 0.16) 78%,
+        rgba(141, 30, 104, 0) 100%
+    );
+    pointer-events: none;
+}
+
+body.page-index.tema-oscuro .fondo-animado-ground {
+    background: linear-gradient(
+        90deg,
+        rgba(241, 139, 203, 0) 0%,
+        rgba(241, 139, 203, 0.16) 22%,
+        rgba(241, 139, 203, 0.24) 50%,
+        rgba(241, 139, 203, 0.16) 78%,
+        rgba(241, 139, 203, 0) 100%
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.page-index .fondo-animado-canvas {
+        transition: none;
+    }
 }
 
 /* ==========================================================================

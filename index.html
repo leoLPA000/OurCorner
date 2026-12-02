@@ -18,6 +18,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="galeria/icono.png">
     <link rel="apple-touch-icon" href="assets/images/icons/icon-192.png">
+    <link rel="preload" as="image" href="assets/images/fondo-animado/pose-01.png">
 
     <!-- Estilos -->
     <link rel="stylesheet" href="assets/css/estilos.css">
@@ -195,6 +196,14 @@
     <!-- Efectos visuales -->
     <div id="efectos-fondo"></div>
 
+    <!-- Fondo animado de siluetas sincronizado con el scroll -->
+    <div class="fondo-animado-stage" aria-hidden="true">
+        <div class="fondo-animado-frame">
+            <canvas id="fondoAnimadoCanvas" class="fondo-animado-canvas"></canvas>
+            <div class="fondo-animado-ground"></div>
+        </div>
+    </div>
+
     <!-- Contenedor para partículas del cursor -->
     <div id="cursor-particles"></div>
 
@@ -216,6 +225,7 @@
     <script src="assets/js/services/rolesService.js"></script>
 
     <!--<script src="assets/js/ui/animations.js"></script> -->
+    <script defer src="assets/js/ui/fondoAnimado.js"></script>
     <script src="assets/js/ui/cursorEffects.js"></script>
     <script src="assets/js/services/musicaService.js"></script>
     <script src="assets/js/controllers/galeriaController.js"></script>
