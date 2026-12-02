@@ -333,10 +333,10 @@
             const ctx = this.ctx;
             ctx.clearRect(0, 0, this.viewWidth, this.viewHeight);
 
-            const desiredZoom = lerp(1.0, this.isMobile ? 1.11 : 1.14, smoothstep(0.35, 1.0, animProgress));
+            const desiredZoom = lerp(1.0, this.isMobile ? 1.14 : 1.16, smoothstep(0.35, 1.0, animProgress));
 
-            const maxAspectW = this.viewWidth * 0.96;
-            const maxAspectH = this.viewHeight * 0.85;
+            const maxAspectW = this.viewWidth * 0.98;
+            const maxAspectH = this.viewHeight * 0.92;
             const srcAspect = SOURCE_WIDTH / SOURCE_HEIGHT;
 
             let baseW = maxAspectW;
@@ -347,10 +347,10 @@
             }
 
             if (this.isMobile) {
-                const mobileBoost = lerp(1.07, 1.0, smoothstep(0, 0.35, animProgress));
-                const candidateW = Math.min(baseW * mobileBoost, this.viewWidth * 1.08);
+                const mobileBoost = lerp(1.16, 1.04, smoothstep(0, 0.35, animProgress));
+                const candidateW = Math.min(baseW * mobileBoost, this.viewWidth * 1.16);
                 const candidateH = candidateW / srcAspect;
-                if (candidateH <= this.viewHeight * 0.86) {
+                if (candidateH <= this.viewHeight * 0.94) {
                     baseW = candidateW;
                     baseH = candidateH;
                 }
