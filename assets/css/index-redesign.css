@@ -19,9 +19,11 @@ body.page-index {
 
     /* --- Tokens semánticos: Tema Claro --- */
     --oc-bg-pagina: linear-gradient(160deg, #FBE0F1 0%, #F5CCE6 50%, #EBDDFA 100%);
-    --oc-surface: rgba(255, 255, 255, 0.90);
-    --oc-surface-elevated: rgba(255, 255, 255, 0.96);
-    --oc-surface-soft: rgba(251, 224, 241, 0.72);
+    --oc-surface: rgba(255, 255, 255, 0.56);
+    --oc-surface-elevated: rgba(255, 255, 255, 0.58);
+    --oc-surface-soft: rgba(251, 224, 241, 0.65);
+    --oc-glass-blur: blur(5px);
+    --oc-text-halo: 0 1px 8px rgba(255, 255, 255, 0.9);
 
     --oc-text: #21091D;
     --oc-text-secondary: #5D2950;
@@ -53,9 +55,11 @@ body.page-index {
 
 body.page-index.tema-oscuro {
     --oc-bg-pagina: linear-gradient(160deg, #160D24 0%, #21091D 55%, #240A12 100%);
-    --oc-surface: rgba(48, 15, 42, 0.84);
-    --oc-surface-elevated: rgba(58, 17, 50, 0.92);
+    --oc-surface: rgba(48, 15, 42, 0.58);
+    --oc-surface-elevated: rgba(58, 17, 50, 0.62);
     --oc-surface-soft: rgba(80, 17, 62, 0.45);
+    --oc-glass-blur: blur(5px);
+    --oc-text-halo: 0 1px 10px rgba(22, 13, 36, 0.85);
 
     --oc-text: #FBE0F1;
     --oc-text-secondary: #E7C3DB;
@@ -180,12 +184,17 @@ body.page-index.tema-oscuro .fondo-animado-ground {
    ========================================================================== */
 body.page-index .hero {
     background: var(--oc-surface-elevated);
-    border: 1px solid var(--oc-border);
+    border: 1px solid rgba(255, 255, 255, 0.65);
     border-radius: 22px;
     padding: 22px 18px 20px;
     margin-bottom: 14px;
     box-shadow: var(--oc-shadow-md);
-    backdrop-filter: blur(12px);
+    backdrop-filter: var(--oc-glass-blur);
+    -webkit-backdrop-filter: var(--oc-glass-blur);
+}
+
+body.page-index.tema-oscuro .hero {
+    border-color: var(--oc-border);
 }
 
 body.page-index .hero-brand {
@@ -260,12 +269,17 @@ body.page-index.tema-oscuro .fecha-especial {
    ========================================================================== */
 body.page-index .intro {
     background: var(--oc-surface);
-    border: 1px solid var(--oc-border);
+    border: 1px solid rgba(255, 255, 255, 0.65);
     border-radius: 18px;
     padding: 16px 18px;
     margin-bottom: 24px;
     box-shadow: var(--oc-shadow-sm);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--oc-glass-blur);
+    -webkit-backdrop-filter: var(--oc-glass-blur);
+}
+
+body.page-index.tema-oscuro .intro {
+    border-color: var(--oc-border);
 }
 
 body.page-index .mensaje-intro {
@@ -275,6 +289,7 @@ body.page-index .mensaje-intro {
     text-align: center;
     max-width: 620px;
     margin: 0 auto;
+    text-shadow: var(--oc-text-halo);
 }
 
 body.page-index .mensaje-intro .intro-heart {
@@ -308,7 +323,7 @@ body.page-index .grid-categorias {
 
 body.page-index .categoria-card {
     background: var(--oc-surface-elevated);
-    border: 1px solid var(--oc-border);
+    border: 1px solid rgba(255, 255, 255, 0.65);
     border-radius: 18px;
     padding: 16px 12px;
     min-height: 132px;
@@ -320,9 +335,14 @@ body.page-index .categoria-card {
     text-decoration: none;
     color: var(--oc-text);
     box-shadow: var(--oc-shadow-sm);
-    backdrop-filter: blur(10px);
+    backdrop-filter: var(--oc-glass-blur);
+    -webkit-backdrop-filter: var(--oc-glass-blur);
     transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
     will-change: auto;
+}
+
+body.page-index.tema-oscuro .categoria-card {
+    border-color: var(--oc-border);
 }
 
 body.page-index .categoria-card::before {
@@ -395,6 +415,7 @@ body.page-index .categoria-card h3 {
     color: var(--oc-title);
     margin-bottom: 5px;
     word-break: break-word;
+    text-shadow: var(--oc-text-halo);
 }
 
 body.page-index .categoria-card p {
@@ -406,6 +427,52 @@ body.page-index .categoria-card p {
     -webkit-box-orient: vertical;
     overflow: hidden;
     margin: 0;
+    text-shadow: var(--oc-text-halo);
+}
+
+/* ==========================================================================
+   BOTÓN MIS MENSAJES Y CONTENEDOR EXTERIOR DEL FOOTER
+   (Conserva .contador-dias intacto)
+   ========================================================================== */
+body.page-index .btn-mis-mensajes {
+    padding: 15px 28px;
+    background: linear-gradient(135deg, rgba(214, 59, 155, 0.82), rgba(141, 30, 104, 0.82));
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+body.page-index.tema-oscuro .btn-mis-mensajes {
+    background: linear-gradient(135deg, rgba(214, 59, 155, 0.78), rgba(80, 17, 62, 0.84));
+}
+
+body.page-index .pie-pagina {
+    background: rgba(255, 255, 255, 0.46);
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    backdrop-filter: var(--oc-glass-blur);
+    -webkit-backdrop-filter: var(--oc-glass-blur);
+}
+
+body.page-index .pie-pagina > p {
+    color: var(--oc-title);
+    text-shadow: var(--oc-text-halo);
+}
+
+body.page-index .pie-pagina > p.firma {
+    color: var(--oc-rojo-acento);
+}
+
+body.page-index.tema-oscuro .pie-pagina {
+    background: rgba(48, 15, 42, 0.54);
+    border-color: var(--oc-border);
+}
+
+body.page-index.tema-oscuro .pie-pagina > p {
+    color: var(--oc-text-secondary);
+}
+
+body.page-index.tema-oscuro .pie-pagina > p.firma {
+    color: #E87991;
 }
 
 /* ==========================================================================
