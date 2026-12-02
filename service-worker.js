@@ -10,7 +10,7 @@
  * - Gestión de eventos Web Push y Notification Click.
  */
 
-const CACHE_VERSION = 'ourcorner-v1.0.3';
+const CACHE_VERSION = 'ourcorner-v1.0.4';
 const STATIC_CACHE = `ourcorner-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `ourcorner-pages-${CACHE_VERSION}`;
 const ASSETS_CACHE = `ourcorner-assets-${CACHE_VERSION}`;
@@ -26,6 +26,8 @@ const PRECACHE_URLS = [
     './assets/css/estilos.css',
     './assets/css/menu-flotante.css',
     './assets/css/boton-navidad.css',
+    './assets/css/index-redesign.css',
+    './assets/js/ui/fondoAnimado.js',
     './assets/js/pwa/pwa.js',
     './assets/js/pwa/offlineDB.js',
     './assets/js/pwa/syncService.js',
@@ -140,9 +142,15 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // 6. ESTRATEGIA C: Recursos estáticos locales (Cache First -> Network)
-    // Imágenes, CSS, JS locales, audio
-    if (['style', 'script', 'image', 'font', 'audio'].includes(request.destination) ||
+    // 6. ESTRATEGIA C: CSS y JS locales con Stale While Revalidate para evitar desfases con HTML
+    if (['style', 'script'].includes(request.destination)) {
+            event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
+            return;
+        }
+
+    // 7. ESTRATEGIA D: Recursos estáticos pesados (Cache First -> Network)
+    // Imágenes, fuentes, audio
+    if (['image', 'font', 'audio'].includes(request.destination) ||
         url.pathname.includes('/assets/') ||
         url.pathname.includes('/galeria/')) {
         event.respondWith(cacheFirst(request, STATIC_CACHE));

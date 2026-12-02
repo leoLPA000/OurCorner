@@ -141,6 +141,7 @@
 
             this._onScroll = this._onScroll.bind(this);
             this._onResize = this._onResize.bind(this);
+            this._onPageShow = this._onPageShow.bind(this);
             this._onMotionChange = this._onMotionChange.bind(this);
             this._tick = this._tick.bind(this);
         }
@@ -153,7 +154,12 @@
 
             global.addEventListener('scroll', this._onScroll, { passive: true });
             global.addEventListener('resize', this._onResize, { passive: true });
+            global.addEventListener('pageshow', this._onPageShow);
             global.addEventListener('load', this._onResize, { once: true });
+
+            if (global.visualViewport) {
+                global.visualViewport.addEventListener('resize', this._onResize);
+            }
 
             if (typeof global.ResizeObserver === 'function' && document.body) {
                 this.resizeObserver = new global.ResizeObserver(() => {
@@ -204,6 +210,13 @@
             this.resize();
             this._updateTargetFromScroll();
             this._startLoop();
+        }
+
+        _onPageShow() {
+            this.resize();
+            this._updateTargetFromScroll();
+            this.currentProgress = this.targetProgress;
+            this.render(this.currentProgress, true);
         }
 
         _onScroll() {

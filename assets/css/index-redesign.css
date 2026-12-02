@@ -5,6 +5,8 @@
    ========================================================================== */
 
 body.page-index {
+    overflow-x: hidden;
+    max-width: 100%;
     /* --- Paleta base (Rosa y Vino) --- */
     --oc-vino-900: #21091D;
     --oc-vino-800: #50113E;
@@ -119,9 +121,9 @@ body.page-index .fondo-animado-stage {
 
 body.page-index .fondo-animado-frame {
     position: relative;
-    width: min(100vw, 1280px);
-    height: 100vh;
-    height: 100dvh;
+    width: 100%;
+    max-width: 1280px;
+    height: 100%;
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -151,26 +153,22 @@ body.page-index .fondo-animado-ground {
     transform: translateX(-50%);
     width: min(82%, 780px);
     height: 1px;
-    background: linear-gradient(
-        90deg,
-        rgba(20, 18, 16, 0) 0%,
-        rgba(20, 18, 16, 0.16) 22%,
-        rgba(20, 18, 16, 0.24) 50%,
-        rgba(20, 18, 16, 0.16) 78%,
-        rgba(20, 18, 16, 0) 100%
-    );
+    background: linear-gradient(90deg,
+            rgba(20, 18, 16, 0) 0%,
+            rgba(20, 18, 16, 0.16) 22%,
+            rgba(20, 18, 16, 0.24) 50%,
+            rgba(20, 18, 16, 0.16) 78%,
+            rgba(20, 18, 16, 0) 100%);
     pointer-events: none;
 }
 
 body.page-index.tema-oscuro .fondo-animado-ground {
-    background: linear-gradient(
-        90deg,
-        rgba(241, 139, 203, 0) 0%,
-        rgba(241, 139, 203, 0.16) 22%,
-        rgba(241, 139, 203, 0.24) 50%,
-        rgba(241, 139, 203, 0.16) 78%,
-        rgba(241, 139, 203, 0) 100%
-    );
+    background: linear-gradient(90deg,
+            rgba(241, 139, 203, 0) 0%,
+            rgba(241, 139, 203, 0.16) 22%,
+            rgba(241, 139, 203, 0.24) 50%,
+            rgba(241, 139, 203, 0.16) 78%,
+            rgba(241, 139, 203, 0) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -453,12 +451,12 @@ body.page-index .pie-pagina {
     -webkit-backdrop-filter: var(--oc-glass-blur);
 }
 
-body.page-index .pie-pagina > p {
+body.page-index .pie-pagina>p {
     color: var(--oc-title);
     text-shadow: var(--oc-text-halo);
 }
 
-body.page-index .pie-pagina > p.firma {
+body.page-index .pie-pagina>p.firma {
     color: var(--oc-rojo-acento);
 }
 
@@ -467,11 +465,11 @@ body.page-index.tema-oscuro .pie-pagina {
     border-color: var(--oc-border);
 }
 
-body.page-index.tema-oscuro .pie-pagina > p {
+body.page-index.tema-oscuro .pie-pagina>p {
     color: var(--oc-text-secondary);
 }
 
-body.page-index.tema-oscuro .pie-pagina > p.firma {
+body.page-index.tema-oscuro .pie-pagina>p.firma {
     color: #E87991;
 }
 
