@@ -16,6 +16,9 @@
   <link rel="apple-touch-icon" href="../assets/images/icons/icon-192.png">
 
   <link rel="stylesheet" href="../assets/css/estilos.css">
+  <link rel="stylesheet" href="../assets/css/boton-navidad.css">
+  <link rel="stylesheet" href="../assets/css/index-redesign.css?v=13">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <!-- jQuery (requerido para Turn.js) -->
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <!-- Turn.js CDN -->
@@ -30,7 +33,6 @@
 
     body {
       font-family: 'Comic Sans MS';
-      background-color: #fefefe;
       height: 100vh;
       display: flex;
       align-items: center;
@@ -121,7 +123,6 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background-color: #ffffff;
       z-index: 10;
       justify-content: center;
       align-items: center;
@@ -305,64 +306,7 @@
       font-weight: bold;
     }
 
-    /* Estilos específicos de Libreta - los botones y toggle usan clases de estilos.css */
-    .cerrar {
-      position: absolute;
-      top: 15px;
-      right: 20px;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      color: #ffffff;
-      border: 2px solid rgba(255, 255, 255, 0.2);
-      border-radius: 50px;
-      padding: 20px 30px;
-      font-size: 2rem;
-      cursor: pointer;
-      z-index: 20;
-      font-weight: bold;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      box-shadow: 0 8px 25px rgba(118, 75, 162, 0.4), 0 0 20px rgba(102, 126, 234, 0.2);
-      backdrop-filter: blur(10px);
-      overflow: hidden;
-    }
-
-    .cerrar:hover {
-      background: linear-gradient(135deg, #764ba2, #667eea);
-      transform: translateY(-3px) scale(1.05);
-      box-shadow: 0 12px 35px rgba(118, 75, 162, 0.6), 0 0 40px rgba(102, 126, 234, 0.4);
-    }
-
-    .btn-inicio {
-      position: absolute;
-      top: 15px;
-      left: 20px;
-      background: linear-gradient(135deg, #2d5016, #4a7c2c);
-      color: #ffffff;
-      border: 2px solid rgba(255, 255, 255, 0.2);
-      border-radius: 50px;
-      padding: 20px 30px;
-      font-size: 2rem;
-      cursor: pointer;
-      z-index: 20;
-      font-weight: bold;
-      text-decoration: none;
-      display: inline-block;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      box-shadow: 0 8px 25px rgba(45, 80, 22, 0.4), 0 0 20px rgba(61, 220, 132, 0.2);
-      backdrop-filter: blur(10px);
-      overflow: hidden;
-    }
-
-    .btn-inicio:hover {
-      background: linear-gradient(135deg, #4a7c2c, #3dc84b);
-      transform: translateY(-3px) scale(1.05);
-      box-shadow: 0 12px 35px rgba(45, 80, 22, 0.6), 0 0 40px rgba(61, 220, 132, 0.4);
-    }
-
     /* Tema oscuro - estilos específicos de Libreta */
-    body.tema-oscuro {
-      background-color: #1a1a2e;
-    }
-
     body.tema-oscuro .portada {
       background: repeating-linear-gradient(0deg,
           #1a1a2e,
@@ -386,10 +330,6 @@
 
     body.tema-oscuro .inferior {
       color: #C7B8EA;
-    }
-
-    body.tema-oscuro #paginaInterior {
-      background-color: #1a1a2e;
     }
 
     body.tema-oscuro .hoja {
@@ -443,40 +383,6 @@
       background: #0f3460 !important;
     }
 
-    /* ============================================================================
-       ESTILOS DEL TEMA-TOGGLE SOLO PARA LIBRETA
-       Estos estilos sobrescriben los de estilos.css solo en esta página
-       ============================================================================ */
-
-    /* Estilos base del toggle para desktop */
-    .tema-toggle {
-      padding: 25px 15px !important;
-      top: 150px !important;
-      right: 20px !important;
-    }
-
-    .toggle-icono {
-      font-size: 2rem !important;
-    }
-
-    .toggle-switch {
-      width: 60px !important;
-      height: 30px !important;
-    }
-
-    .toggle-slider:before {
-      height: 24px !important;
-      width: 24px !important;
-    }
-
-    input:checked+.toggle-slider:before {
-      transform: translateX(30px) !important;
-    }
-
-    .toggle-texto {
-      font-size: 2rem !important;
-    }
-
     .navegacion-hojas {
       bottom: 0;
     }
@@ -513,25 +419,6 @@
         font-size: 0.9em;
       }
 
-      /* Botones MÁS GRANDES para móvil */
-      .cerrar {
-        right: 10px !important;
-        top: 10px !important;
-        padding: 50px 70px !important;
-        font-size: 4em !important;
-        min-width: 200px !important;
-        border-radius: 30px !important;
-      }
-
-      .btn-inicio {
-        left: 10px !important;
-        top: 10px !important;
-        padding: 50px 70px !important;
-        font-size: 4em !important;
-        min-width: 200px !important;
-        border-radius: 30px !important;
-      }
-
       .evento-card {
         padding: 15px;
       }
@@ -543,7 +430,7 @@
   </style>
 </head>
 
-<body>
+<body class="page-index page-libreta">
   <div class="portada" id="portada" onclick="abrirCuaderno()">
     <div class="titulo">
       <span>N</span><span>O</span><span>T</span><span>E</span> LOVE
@@ -565,8 +452,9 @@
   </div>
 
   <div id="paginaInterior">
-    <a href="../index.html" class="btn-inicio">🏠 Inicio</a>
-    <button class="cerrar" onclick="cerrarCuaderno()">✧ Cerrar</button>
+    <button type="button" class="cerrar" id="btnCerrarLibreta" onclick="cerrarCuaderno()" title="Cerrar libreta">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i> Cerrar libreta
+    </button>
 
     <div class="cuaderno-abierto" id="flipbook">
 
@@ -679,71 +567,184 @@
       </div>
 
     </div>
+  </div>
 
-    <!-- Scripts -->
-    <script src="../assets/js/ui/darkMode.js"></script>
-    <script>
-      $(document).ready(function () {
-        // Variables globales
-        let flipbookIniciado = false;
+  <!-- Barra inferior unificada -->
+  <nav class="bottom-dock" id="bottomDock" aria-label="Accesos rápidos">
+    <div class="dock-slot dock-slot-auth" id="dockSlotAuth">
+      <div class="auth-container" id="authContainer">
+        <button class="btn-auth dock-btn" id="btnAuth" title="Iniciar sesión" onclick="window.location.href='login.html'">
+          <span class="dock-icon" aria-hidden="true"><i class="fa-solid fa-right-to-bracket"></i></span>
+          <span class="btn-auth-text dock-label">Entrar</span>
+        </button>
+      </div>
+    </div>
 
-        // Función para abrir el cuaderno
-        window.abrirCuaderno = function () {
-          document.getElementById('portada').style.display = 'none';
-          document.getElementById('paginaInterior').style.display = 'flex';
+    <div class="dock-slot" id="dockSlotInicio">
+      <a href="../index.html" class="btn-mis-mensajes dock-btn" title="Ir al inicio">
+        <span class="icono-btn dock-icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+        <span class="dock-label">Inicio</span>
+      </a>
+    </div>
 
-          // Inicializar Turn.js solo una vez
-          if (!flipbookIniciado) {
-            inicializarFlipbook();
-            flipbookIniciado = true;
-          }
+    <div class="dock-slot" id="dockSlotFormulario"></div>
+    <div class="dock-slot" id="dockSlotGaleria"></div>
+    <div class="dock-slot" id="dockSlotAdminGaleria"></div>
+    <div class="dock-slot" id="dockSlotMusica"></div>
+  </nav>
 
-          actualizarBotones();
-        };
+  <!-- Scripts -->
+  <script src="../assets/js/utils/helpers.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+  <script src="../assets/js/config/supabase.js"></script>
+  <script src="../assets/js/services/authService.js"></script>
+  <script src="../assets/js/services/rolesService.js"></script>
+  <script src="../assets/js/services/musicaService.js?v=4"></script>
+  <script src="../assets/js/controllers/galeriaController.js?v=4"></script>
+  <script src="../assets/js/ui/darkMode.js?v=5"></script>
+  <script src="../assets/js/controllers/mensajesController.js?v=4"></script>
+  <script>
+    function initAuthUI() {
+      const authContainer = document.getElementById('authContainer');
+      if (!authContainer) return;
 
-        // Función para cerrar el cuaderno
-        window.cerrarCuaderno = function () {
-          document.getElementById('paginaInterior').style.display = 'none';
-          document.getElementById('portada').style.display = 'block';
+      if (window.authService) {
+        window.authService.onAuthStateChange((event, session) => {
+          updateAuthButton(session);
+        });
+      }
+    }
 
-          // Volver a la primera página
-          if (flipbookIniciado) {
-            $('#flipbook').turn('page', 1);
-          }
-        };
+    async function updateAuthButton(session) {
+      const authContainer = document.getElementById('authContainer');
+      if (!authContainer) return;
 
-        // Inicializar el flipbook con Turn.js
-        function inicializarFlipbook() {
-          $('#flipbook').turn({
-            width: 900,
-            height: 650,
-            elevation: 50,
-            gradients: true,
-            autoCenter: true,
-            acceleration: true,
-            duration: 1000,
-            pages: 4,
-            when: {
-              turning: function (event, page, view) {
-                // Prevenir volteo si está en los límites
-                const currentPage = $('#flipbook').turn('page');
-                if ((currentPage === 1 && page < 1) || (currentPage === 4 && page > 4)) {
-                  event.preventDefault();
-                }
-              },
-              turned: function (event, page, view) {
-                actualizarBotones();
-              }
-            }
-          });
+      authContainer.innerHTML = '';
 
-          // Ajustar tamaño según la pantalla
-          ajustarTamanoFlipbook();
+      if (session && session.user) {
+        const user = session.user;
+        const username = user.user_metadata?.username || user.email;
+        const displayName = username.length > 10 ? username.substring(0, 8) + '...' : username;
+
+        const isSuperAdmin = await window.rolesService?.isSuperAdmin();
+        const userRole = await window.rolesService?.getCurrentUserRole();
+        const roleInfo = window.rolesService?.getRoleInfo(userRole);
+
+        const roleIconClass = userRole === 'super_admin'
+          ? 'fa-solid fa-crown'
+          : userRole === 'admin'
+            ? 'fa-solid fa-gear'
+            : 'fa-solid fa-user';
+
+        let menuItems = '';
+        if (isSuperAdmin) {
+          menuItems += `
+            <button class="dropdown-item" onclick="window.location.href='admin-panel.html'">
+              <i class="fa-solid fa-crown" aria-hidden="true"></i> Panel Admin
+            </button>
+          `;
         }
 
-        // Ajustar tamaño del flipbook según el viewport
+        menuItems += `
+          <button class="dropdown-item" onclick="window.location.href='mis-mensajes.html'">
+            <i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> Mis Mensajes
+          </button>
+          <button class="dropdown-item" onclick="window.location.href='../index.html'">
+            <i class="fa-solid fa-house" aria-hidden="true"></i> Inicio
+          </button>
+          <button class="dropdown-item danger" onclick="handleLogout()">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Cerrar Sesión
+          </button>
+        `;
+
+        const safeUsername = typeof escapeHtml === 'function' ? escapeHtml(username) : username;
+        const safeDisplayName = typeof escapeHtml === 'function' ? escapeHtml(displayName) : displayName;
+        const safeRoleName = roleInfo ? (typeof escapeHtml === 'function' ? escapeHtml(roleInfo.name) : roleInfo.name) : '';
+
+        authContainer.innerHTML = `
+          <button class="btn-auth logged-in dock-btn" id="btnUserMenu" title="${safeUsername}">
+            <span class="dock-icon" aria-hidden="true"><i class="${roleIconClass}"></i></span>
+            <span class="btn-auth-text dock-label">${safeDisplayName}</span>
+          </button>
+          <div class="user-dropdown" id="userDropdown">
+            <div class="user-info">
+              <div class="user-email"><strong>@${safeUsername}</strong></div>
+              ${safeRoleName ? `<div class="user-role-name">${safeRoleName}</div>` : ''}
+            </div>
+            ${menuItems}
+          </div>
+        `;
+
+        const btnUserMenu = document.getElementById('btnUserMenu');
+        const userDropdown = document.getElementById('userDropdown');
+
+        btnUserMenu.addEventListener('click', (e) => {
+          e.stopPropagation();
+          userDropdown.classList.toggle('show');
+        });
+
+        document.addEventListener('click', () => {
+          if (userDropdown) {
+            userDropdown.classList.remove('show');
+          }
+        });
+      } else {
+        authContainer.innerHTML = `
+          <button class="btn-auth dock-btn" id="btnAuth" title="Iniciar sesión" onclick="window.location.href='login.html'">
+            <span class="dock-icon" aria-hidden="true"><i class="fa-solid fa-right-to-bracket"></i></span>
+            <span class="btn-auth-text dock-label">Entrar</span>
+          </button>
+        `;
+      }
+    }
+
+    async function handleLogout() {
+      if (!confirm('¿Estás seguro de que quieres cerrar sesión?')) return;
+
+      try {
+        const result = await window.authService.signOut();
+        if (result.success) {
+          alert('Sesión cerrada exitosamente');
+          window.location.reload();
+        } else {
+          alert('Error al cerrar sesión: ' + result.error);
+        }
+      } catch (error) {
+        alert('Error al cerrar sesión');
+        console.error(error);
+      }
+    }
+
+    window.addEventListener('load', initAuthUI);
+  </script>
+    <script>
+      (function () {
+        let flipbookIniciado = false;
+
+        function actualizarBotones() {
+          if (!flipbookIniciado || typeof window.$ !== 'function') return;
+
+          const currentPage = $('#flipbook').turn('page');
+          const totalPages = $('#flipbook').turn('pages');
+
+          const zonaIzq = $('.zona-izquierda');
+          const zonaDer = $('.zona-derecha');
+
+          if (currentPage === 1) {
+            zonaIzq.addClass('disabled');
+          } else {
+            zonaIzq.removeClass('disabled');
+          }
+
+          if (currentPage === totalPages) {
+            zonaDer.addClass('disabled');
+          } else {
+            zonaDer.removeClass('disabled');
+          }
+        }
+
         function ajustarTamanoFlipbook() {
-          if (!flipbookIniciado) return;
+          if (!flipbookIniciado || typeof window.$ !== 'function') return;
 
           const containerWidth = window.innerWidth;
 
@@ -756,9 +757,65 @@
           }
         }
 
-        // Función para cambiar de página (conectada a los botones)
+        function inicializarFlipbook() {
+          if (typeof window.$ !== 'function' || typeof $.fn.turn !== 'function') return;
+
+          $('#flipbook').turn({
+            width: 900,
+            height: 650,
+            elevation: 50,
+            gradients: true,
+            autoCenter: true,
+            acceleration: true,
+            duration: 1000,
+            pages: 4,
+            when: {
+              turning: function (event, page, view) {
+                const currentPage = $('#flipbook').turn('page');
+                if ((currentPage === 1 && page < 1) || (currentPage === 4 && page > 4)) {
+                  event.preventDefault();
+                }
+              },
+              turned: function (event, page, view) {
+                actualizarBotones();
+              }
+            }
+          });
+
+          flipbookIniciado = true;
+          ajustarTamanoFlipbook();
+        }
+
+        window.abrirCuaderno = function () {
+          const portada = document.getElementById('portada');
+          const paginaInterior = document.getElementById('paginaInterior');
+          if (portada) portada.style.display = 'none';
+          if (paginaInterior) paginaInterior.style.display = 'flex';
+
+          if (!flipbookIniciado) {
+            inicializarFlipbook();
+          }
+
+          actualizarBotones();
+        };
+
+        window.cerrarCuaderno = function () {
+          const paginaInterior = document.getElementById('paginaInterior');
+          const portada = document.getElementById('portada');
+          if (paginaInterior) paginaInterior.style.display = 'none';
+          if (portada) portada.style.display = 'block';
+
+          if (flipbookIniciado && typeof window.$ === 'function') {
+            try {
+              $('#flipbook').turn('page', 1);
+            } catch (err) {
+              console.warn('No se pudo reiniciar página del flipbook:', err);
+            }
+          }
+        };
+
         window.cambiarHoja = function (direccion) {
-          if (!flipbookIniciado) return;
+          if (!flipbookIniciado || typeof window.$ !== 'function') return;
 
           if (direccion > 0) {
             $('#flipbook').turn('next');
@@ -767,66 +824,45 @@
           }
         };
 
-        // Actualizar estado de los botones
-        function actualizarBotones() {
-          if (!flipbookIniciado) return;
-
-          const currentPage = $('#flipbook').turn('page');
-          const totalPages = $('#flipbook').turn('pages');
-
-          const zonaIzq = $('.zona-izquierda');
-          const zonaDer = $('.zona-derecha');
-
-          // Deshabilitar botón izquierdo en primera página
-          if (currentPage === 1) {
-            zonaIzq.addClass('disabled');
-          } else {
-            zonaIzq.removeClass('disabled');
-          }
-
-          // Deshabilitar botón derecho en última página
-          if (currentPage === totalPages) {
-            zonaDer.addClass('disabled');
-          } else {
-            zonaDer.removeClass('disabled');
-          }
+        const btnCerrar = document.getElementById('btnCerrarLibreta');
+        if (btnCerrar) {
+          btnCerrar.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.cerrarCuaderno();
+          });
         }
 
-        // Gestos táctiles para móvil
-        let touchStartX = 0;
-        let touchEndX = 0;
-        const minSwipeDistance = 50;
+        if (typeof window.$ === 'function') {
+          $(document).ready(function () {
+            let touchStartX = 0;
+            let touchEndX = 0;
+            const minSwipeDistance = 50;
 
-        $(document).on('touchstart', '#flipbook', function (e) {
-          touchStartX = e.changedTouches[0].screenX;
-        });
+            $(document).on('touchstart', '#flipbook', function (e) {
+              touchStartX = e.changedTouches[0].screenX;
+            });
 
-        $(document).on('touchend', '#flipbook', function (e) {
-          touchEndX = e.changedTouches[0].screenX;
-          handleSwipe();
-        });
+            $(document).on('touchend', '#flipbook', function (e) {
+              touchEndX = e.changedTouches[0].screenX;
+              if (!flipbookIniciado) return;
 
-        function handleSwipe() {
-          if (!flipbookIniciado) return;
+              const swipeDistance = touchEndX - touchStartX;
+              if (Math.abs(swipeDistance) > minSwipeDistance) {
+                if (swipeDistance > 0) {
+                  $('#flipbook').turn('previous');
+                } else {
+                  $('#flipbook').turn('next');
+                }
+              }
+            });
 
-          const swipeDistance = touchEndX - touchStartX;
-
-          if (Math.abs(swipeDistance) > minSwipeDistance) {
-            if (swipeDistance > 0) {
-              // Deslizamiento hacia la derecha - página anterior
-              $('#flipbook').turn('previous');
-            } else {
-              // Deslizamiento hacia la izquierda - página siguiente
-              $('#flipbook').turn('next');
-            }
-          }
+            $(window).on('resize', function () {
+              ajustarTamanoFlipbook();
+            });
+          });
         }
-
-        // Ajustar tamaño al redimensionar ventana
-        $(window).on('resize', function () {
-          ajustarTamanoFlipbook();
-        });
-      });
+      })();
     </script>
 
     <!-- 📱 PWA Core -->

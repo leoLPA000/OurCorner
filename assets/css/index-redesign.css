@@ -1696,3 +1696,99 @@ body.page-mis-mensajes .paginacion-btn:focus-visible {
     outline: none;
     box-shadow: var(--oc-focus-ring);
 }
+
+/* ==========================================================================
+   VISTA: LIBRETA (views/Libreta.html)
+   Reutiliza la paleta Rosa/Vino, tema y barra inferior sin tocar el libro.
+   ========================================================================== */
+body.page-libreta {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: 84px;
+    background: var(--oc-bg-pagina);
+}
+
+body.page-libreta.tema-oscuro {
+    background: var(--oc-bg-pagina);
+}
+
+body.page-libreta #paginaInterior {
+    background: transparent !important;
+    padding-bottom: 84px;
+    z-index: 9990;
+}
+
+body.page-libreta .cerrar {
+    position: fixed;
+    top: 10px;
+    left: 12px;
+    right: auto;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    background: linear-gradient(135deg, #D63B9B, #8D1E68);
+    color: #FFFFFF;
+    font-family: var(--font-texto);
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    z-index: 9999;
+    box-shadow: 0 4px 16px rgba(214, 59, 155, 0.36);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.page-libreta .cerrar:hover {
+    transform: translateY(-1px) scale(1.03);
+    box-shadow: 0 6px 20px rgba(214, 59, 155, 0.5);
+}
+
+body.page-libreta .cerrar:active {
+    transform: scale(0.96);
+}
+
+body.page-libreta.tema-oscuro .cerrar {
+    background: linear-gradient(135deg, #D63B9B, #8246C6);
+    border-color: rgba(241, 139, 203, 0.55);
+}
+
+/* En móviles sin meta viewport, el layout mide ~980px; compensar tamaño de los
+   controles UI sin alterar las dimensiones originales de la libreta. */
+@media (pointer: coarse) {
+    body.page-libreta .cerrar {
+        top: 18px;
+        left: 20px;
+        height: 68px;
+        padding: 0 26px;
+        font-size: 1.55rem;
+        gap: 12px;
+        border-width: 2px;
+    }
+
+    body.page-libreta .tema-toggle {
+        transform-origin: top right;
+        transform: scale(1.85);
+        top: 18px;
+        right: 20px;
+    }
+
+    body.page-libreta .bottom-dock {
+        transform-origin: bottom center;
+        transform: scale(1.75);
+        bottom: 18px;
+        width: 520px;
+    }
+
+    body.page-libreta .reproductor-container {
+        transform-origin: bottom center;
+        transform: scale(1.65);
+        bottom: 148px;
+    }
+}
+
