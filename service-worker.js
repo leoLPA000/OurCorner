@@ -10,7 +10,7 @@
  * - Gestión de eventos Web Push y Notification Click.
  */
 
-const CACHE_VERSION = 'ourcorner-v1.0.5';
+const CACHE_VERSION = 'ourcorner-v1.0.7';
 const STATIC_CACHE = `ourcorner-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `ourcorner-pages-${CACHE_VERSION}`;
 const ASSETS_CACHE = `ourcorner-assets-${CACHE_VERSION}`;
@@ -28,6 +28,7 @@ const PRECACHE_URLS = [
     './assets/css/boton-navidad.css',
     './assets/css/index-redesign.css',
     './assets/js/ui/fondoAnimado.js',
+    './assets/js/ui/darkMode.js',
     './assets/js/services/musicaService.js',
     './assets/js/controllers/galeriaController.js',
     './assets/js/controllers/mensajesController.js',

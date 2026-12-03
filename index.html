@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="assets/css/estilos.css">
     <link rel="stylesheet" href="assets/css/boton-navidad.css">
     <link rel="stylesheet" href="assets/css/menu-flotante.css?v=2">
-    <link rel="stylesheet" href="assets/css/index-redesign.css?v=4">
+    <link rel="stylesheet" href="assets/css/index-redesign.css?v=6">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <!-- Fuentes -->
@@ -140,31 +140,17 @@
         </div>
 
         <!-- Campana de notificaciones (visible solo para usuarios logueados) -->
-        <div id="notifContainer" style="display:none; position:fixed; top:45px; right:20px; z-index:101;">
-            <button id="notifBell" title="Notificaciones" style="
-                position:relative; width:44px; height:44px; border-radius:50%;
-                background:#fff; border:none; font-size:1.3rem; cursor:pointer;
-                box-shadow:0 3px 12px rgba(0,0,0,.12); transition:.2s ease;">
-                🔔
-                <span id="notifBadge" style="
-                    display:none; position:absolute; top:2px; right:2px;
-                    background:#ec6090; color:#fff; font-size:.58rem; font-weight:800;
-                    min-width:16px; height:16px; border-radius:99px; padding:0 4px;
-                    line-height:16px; text-align:center; font-family:'Plus Jakarta Sans',sans-serif;">0</span>
+        <div id="notifContainer" class="notif-container" style="display:none;">
+            <button id="notifBell" class="notif-bell" title="Notificaciones" aria-label="Notificaciones">
+                <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                <span id="notifBadge" class="notif-badge" style="display:none;">0</span>
             </button>
-            <div id="notifPanel" style="
-                display:none; position:absolute; right:0; top:52px;
-                width:min(300px, 90vw); background:#fff; border-radius:18px;
-                box-shadow:0 12px 40px rgba(117,48,83,.18); border:1px solid #f0dfe8;
-                overflow:hidden; font-family:'Plus Jakarta Sans',sans-serif;">
-                <div
-                    style="padding:14px 16px 10px; border-bottom:1px solid #f0dfe8; display:flex; justify-content:space-between; align-items:center;">
-                    <span style="font-size:.82rem; font-weight:800; color:#342330;">Notificaciones</span>
-                    <button id="markAllRead"
-                        style="font-size:.68rem; color:#ec6090; font-weight:700; background:none; border:none; cursor:pointer;">Marcar
-                        todas leídas</button>
+            <div id="notifPanel" class="notif-panel" style="display:none;">
+                <div class="notif-panel-header">
+                    <span class="notif-panel-title">Notificaciones</span>
+                    <button id="markAllRead" class="notif-mark-read">Marcar todas leídas</button>
                 </div>
-                <div id="notifList" style="max-height:300px; overflow-y:auto;"></div>
+                <div id="notifList" class="notif-list"></div>
             </div>
         </div>
 
@@ -240,7 +226,7 @@
     <script src="assets/js/ui/cursorEffects.js"></script>
     <script src="assets/js/services/musicaService.js?v=4"></script>
     <script src="assets/js/controllers/galeriaController.js?v=4"></script>
-    <script src="assets/js/ui/darkMode.js"></script>
+    <script src="assets/js/ui/darkMode.js?v=5"></script>
     <script src="assets/js/controllers/mensajesController.js?v=4"></script>
     <script>
         // Contador de días juntos
@@ -484,36 +470,36 @@
                 badge.style.display = unread > 0 ? 'inline-block' : 'none';
 
                 if (notifData.length === 0) {
-                    list.innerHTML = '<p style="padding:20px;text-align:center;font-size:.78rem;color:#8d6e82;">Sin notificaciones nuevas 💕</p>';
+                    list.innerHTML = '<p class="notif-empty">Sin notificaciones nuevas <i class="fa-solid fa-heart" aria-hidden="true"></i></p>';
                     return;
                 }
 
                 list.innerHTML = notifData.map(n => {
                     const fecha = new Date(n.creado_en).toLocaleDateString('es', { day: 'numeric', month: 'short' });
-                    const bg = n.leida ? '#fff' : '#fff8fc';
-                    const dot = n.leida ? '' : '<span style="width:8px;height:8px;background:#ec6090;border-radius:50%;flex-shrink:0;display:inline-block;margin-left:auto;"></span>';
+                    const unreadClass = n.leida ? '' : ' unread';
+                    const dot = n.leida ? '' : '<span class="notif-dot" aria-hidden="true"></span>';
 
-                    let icon, titulo, linkHtml;
+                    let iconHtml, titulo, linkHtml;
                     if (n.tipo === 'calendario_invitacion') {
                         const tituloEvento = n.payload?.titulo || 'Evento';
                         const fechaEvento = n.payload?.fecha ? ` · ${n.payload.fecha}` : '';
                         const eventoId = n.payload?.evento_id || '';
-                        icon = '📅';
+                        iconHtml = '<i class="fa-solid fa-calendar-days" aria-hidden="true"></i>';
                         titulo = `Evento compartido: ${tituloEvento}${fechaEvento}`;
-                        linkHtml = `<a href="views/calendario.html?evento=${eventoId}" style="display:inline-block;margin-top:6px;font-size:.7rem;font-weight:700;color:#ec6090;text-decoration:none;">Ver evento →</a>`;
+                        linkHtml = `<a href="views/calendario.html?evento=${eventoId}" class="notif-link">Ver evento →</a>`;
                     } else {
                         const pizarraId = n.payload?.pizarra_id;
-                        icon = '🎨';
+                        iconHtml = '<i class="fa-solid fa-palette" aria-hidden="true"></i>';
                         titulo = 'Dibujo compartido';
-                        linkHtml = pizarraId ? `<a href="views/pizarra.html?pizarra=${pizarraId}" style="display:inline-block;margin-top:6px;font-size:.7rem;font-weight:700;color:#ec6090;text-decoration:none;">Ver dibujo →</a>` : '';
+                        linkHtml = pizarraId ? `<a href="views/pizarra.html?pizarra=${pizarraId}" class="notif-link">Ver dibujo →</a>` : '';
                     }
 
                     return `
-                <div style="padding:12px 16px;border-bottom:1px solid #f0dfe8;background:${bg};display:flex;align-items:flex-start;gap:10px;">
-                    <span style="font-size:1.3rem;flex-shrink:0;">${icon}</span>
-                    <div style="flex:1;min-width:0;">
-                        <div style="font-size:.78rem;font-weight:700;color:#342330;">${titulo}</div>
-                        <div style="font-size:.68rem;color:#8d6e82;margin-top:2px;">${fecha}</div>
+                <div class="notif-item${unreadClass}">
+                    <span class="notif-icon">${iconHtml}</span>
+                    <div class="notif-body">
+                        <div class="notif-title">${titulo}</div>
+                        <div class="notif-date">${fecha}</div>
                         ${linkHtml}
                     </div>
                     ${dot}
@@ -557,6 +543,7 @@
                 if (!session) return;
                 const userId = session.user.id;
                 container.style.display = 'block';
+                document.body.classList.add('has-notif');
                 fetchNotifs(userId);
                 subscribeRealtime(userId);
                 markAllBtn.addEventListener('click', () => markAllRead(userId));
@@ -566,10 +553,12 @@
             sb.auth.onAuthStateChange((event, session) => {
                 if (session) {
                     container.style.display = 'block';
+                    document.body.classList.add('has-notif');
                     fetchNotifs(session.user.id);
                     subscribeRealtime(session.user.id);
                 } else {
                     container.style.display = 'none';
+                    document.body.classList.remove('has-notif');
                     notifData = [];
                 }
             });

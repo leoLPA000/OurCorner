@@ -27,9 +27,22 @@ class ModoOscuro {
     }
     
     crearToggle() {
+        const isPageIndex = document.body.classList.contains('page-index');
         const toggle = document.createElement('div');
         toggle.className = 'tema-toggle';
-        toggle.innerHTML = `
+        toggle.innerHTML = isPageIndex
+            ? `
+            <div class="toggle-container">
+                <span class="toggle-icono sol" aria-hidden="true"><i class="fa-solid fa-sun"></i></span>
+                <label class="toggle-switch" title="Cambiar tema claro u oscuro">
+                    <input type="checkbox" aria-label="Cambiar tema claro u oscuro" ${this.oscuro ? 'checked' : ''}>
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-icono luna" aria-hidden="true"><i class="fa-solid fa-moon"></i></span>
+            </div>
+            <span class="toggle-texto">Modo ${this.oscuro ? 'Oscuro' : 'Claro'}</span>
+        `
+            : `
             <div class="toggle-container">
                 <span class="toggle-icono sol">☀️</span>
                 <label class="toggle-switch">
@@ -96,13 +109,21 @@ class ModoOscuro {
     }
     
     crearParticulasCambio() {
+        const isPageIndex = document.body.classList.contains('page-index');
         const numParticulas = 8;
         const icono = this.oscuro ? '🌙' : '☀️';
+        const iconoFA = this.oscuro
+            ? '<i class="fa-solid fa-moon" aria-hidden="true"></i>'
+            : '<i class="fa-solid fa-sun" aria-hidden="true"></i>';
         
         for (let i = 0; i < numParticulas; i++) {
             const particula = document.createElement('div');
             particula.className = 'particula-tema';
-            particula.textContent = icono;
+            if (isPageIndex) {
+                particula.innerHTML = iconoFA;
+            } else {
+                particula.textContent = icono;
+            }
             particula.style.left = Math.random() * 100 + '%';
             particula.style.animationDelay = (i * 0.1) + 's';
             
