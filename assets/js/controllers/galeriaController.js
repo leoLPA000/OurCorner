@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 📸 GALERÍA DE FOTOS ROMÁNTICA
  * Lightbox con carrusel y efectos suaves
  */
@@ -79,15 +79,23 @@ class GaleriaRomantica {
         // Verificar si ya existe
         if (document.querySelector('.btn-galeria')) return;
 
+        const dockGaleria = document.getElementById('dockSlotGaleria');
+        const dockAdmin = document.getElementById('dockSlotAdminGaleria');
+
         const boton = document.createElement('button');
-        boton.className = 'btn-galeria';
-        boton.innerHTML = `
-            <span class="icono-galeria">📸</span>
-            <span class="texto-galeria">Galería</span>
-        `;
+        boton.className = dockGaleria ? 'btn-galeria dock-btn' : 'btn-galeria';
+        boton.innerHTML = dockGaleria
+            ? `
+                <span class="icono-galeria dock-icon" aria-hidden="true"><i class="fa-solid fa-images"></i></span>
+                <span class="texto-galeria dock-label">Galería</span>
+            `
+            : `
+                <span class="icono-galeria">📸</span>
+                <span class="texto-galeria">Galería</span>
+            `;
         boton.title = 'Ver nuestra galería de fotos';
 
-        document.body.appendChild(boton);
+        (dockGaleria || document.body).appendChild(boton);
 
         boton.addEventListener('click', () => {
             this.abrir();
@@ -95,13 +103,18 @@ class GaleriaRomantica {
 
         // Crear botón de administración de fotos
         const botonAdmin = document.createElement('button');
-        botonAdmin.className = 'btn-admin-galeria';
-        botonAdmin.innerHTML = `
-            <span class="icono-admin">➕</span>
-        `;
+        botonAdmin.className = dockAdmin ? 'btn-admin-galeria dock-btn' : 'btn-admin-galeria';
+        botonAdmin.innerHTML = dockAdmin
+            ? `
+                <span class="icono-admin dock-icon" aria-hidden="true"><i class="fa-solid fa-camera"></i></span>
+                <span class="dock-label">Foto +</span>
+            `
+            : `
+                <span class="icono-admin">➕</span>
+            `;
         botonAdmin.title = 'Agregar nueva foto';
 
-        document.body.appendChild(botonAdmin);
+        (dockAdmin || document.body).appendChild(botonAdmin);
 
         // 🔐 Verificar permisos y ocultar si es invitado
         (async () => {

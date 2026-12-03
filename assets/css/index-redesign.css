@@ -91,10 +91,12 @@ body.page-index.tema-oscuro {
     color: var(--oc-text);
 }
 
-/* Contenedor en index: evitar fondo azul oscuro heredado en modo oscuro */
+/* Contenedor en index: evitar fondo azul oscuro heredado en modo oscuro
+   y reservar espacio inferior para que la barra quede debajo del footer */
 body.page-index .container {
     position: relative;
     z-index: 1;
+    padding-bottom: 108px;
 }
 
 body.page-index.tema-oscuro .container {
@@ -474,11 +476,397 @@ body.page-index.tema-oscuro .pie-pagina>p.firma {
 }
 
 /* ==========================================================================
+   BARRA INFERIOR UNIFICADA (#bottomDock) Y REPRODUCTOR EN INDEX
+   ========================================================================== */
+body.page-index .bottom-dock {
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 6px;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 4px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 10px 30px rgba(80, 17, 62, 0.16);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 9998;
+}
+
+body.page-index.tema-oscuro .bottom-dock {
+    background: rgba(38, 12, 34, 0.68);
+    border-color: rgba(241, 139, 203, 0.24);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+}
+
+body.page-index .dock-slot {
+    display: contents;
+}
+
+body.page-index .bottom-dock .auth-container {
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: auto;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+}
+
+body.page-index .bottom-dock .dock-btn,
+body.page-index .bottom-dock .btn-auth,
+body.page-index .bottom-dock .btn-mis-mensajes,
+body.page-index .bottom-dock .btn-formulario,
+body.page-index .bottom-dock .btn-galeria,
+body.page-index .bottom-dock .btn-admin-galeria,
+body.page-index .bottom-dock .reproductor-minimizado {
+    position: static;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    min-height: 50px;
+    margin: 0;
+    padding: 6px 4px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--oc-title);
+    font-family: var(--font-texto);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    animation: none;
+    transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+body.page-index.tema-oscuro .bottom-dock .dock-btn,
+body.page-index.tema-oscuro .bottom-dock .btn-auth,
+body.page-index.tema-oscuro .bottom-dock .btn-mis-mensajes,
+body.page-index.tema-oscuro .bottom-dock .btn-formulario,
+body.page-index.tema-oscuro .bottom-dock .btn-galeria,
+body.page-index.tema-oscuro .bottom-dock .btn-admin-galeria,
+body.page-index.tema-oscuro .bottom-dock .reproductor-minimizado {
+    color: var(--oc-rosa-100);
+}
+
+body.page-index .bottom-dock .dock-btn:hover,
+body.page-index .bottom-dock .btn-auth:hover,
+body.page-index .bottom-dock .btn-mis-mensajes:hover,
+body.page-index .bottom-dock .btn-formulario:hover,
+body.page-index .bottom-dock .btn-galeria:hover,
+body.page-index .bottom-dock .btn-admin-galeria:hover,
+body.page-index .bottom-dock .reproductor-minimizado:hover {
+    transform: translateY(-2px);
+    background: var(--oc-hover-bg);
+    border-color: var(--oc-border);
+    box-shadow: none;
+}
+
+body.page-index .bottom-dock .dock-btn:active,
+body.page-index .bottom-dock .btn-auth:active,
+body.page-index .bottom-dock .btn-mis-mensajes:active,
+body.page-index .bottom-dock .btn-formulario:active,
+body.page-index .bottom-dock .btn-galeria:active,
+body.page-index .bottom-dock .btn-admin-galeria:active,
+body.page-index .bottom-dock .reproductor-minimizado:active {
+    transform: scale(0.96);
+    background: var(--oc-active-bg);
+}
+
+body.page-index .bottom-dock .dock-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--oc-focus-ring);
+}
+
+body.page-index .bottom-dock .dock-icon,
+body.page-index .bottom-dock .icono-btn,
+body.page-index .bottom-dock .icono-formulario,
+body.page-index .bottom-dock .icono-galeria,
+body.page-index .bottom-dock .icono-admin {
+    font-size: 1.08rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    animation: none;
+}
+
+body.page-index .bottom-dock .dock-label,
+body.page-index .bottom-dock .btn-auth .btn-auth-text,
+body.page-index .bottom-dock .texto-formulario,
+body.page-index .bottom-dock .texto-galeria {
+    display: block !important;
+    font-size: 0.63rem;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Ocultar visualmente el contador largo de Mis Mensajes sin afectar su script */
+body.page-index .bottom-dock .dock-contador-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* Botón principal destacado (Escribir nuevo mensaje) */
+body.page-index .bottom-dock .btn-formulario.dock-btn-primary {
+    background: linear-gradient(135deg, rgba(214, 59, 155, 0.86), rgba(141, 30, 104, 0.92));
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(141, 30, 104, 0.28);
+}
+
+body.page-index .bottom-dock .btn-formulario.dock-btn-primary:hover {
+    background: linear-gradient(135deg, #D63B9B, #8D1E68);
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.65);
+}
+
+/* Estado activo del botón de música cuando el panel está abierto */
+body.page-index .bottom-dock .reproductor-minimizado.is-expanded {
+    background: var(--oc-accent-soft);
+    border-color: var(--oc-border-strong);
+    color: var(--oc-primary);
+}
+
+body.page-index.tema-oscuro .bottom-dock .reproductor-minimizado.is-expanded {
+    color: var(--oc-rosa-300);
+}
+
+/* Estado logueado del botón de usuario sin fondo verde heredado */
+body.page-index .bottom-dock .btn-auth.logged-in {
+    background: transparent;
+    color: var(--oc-title);
+}
+
+body.page-index.tema-oscuro .bottom-dock .btn-auth.logged-in {
+    background: transparent;
+    color: var(--oc-rosa-300);
+}
+
+/* Dropdown de usuario desplegándose hacia arriba desde la barra inferior */
+body.page-index .bottom-dock .user-dropdown {
+    top: auto;
+    bottom: calc(100% + 12px);
+    left: 0;
+    right: auto;
+    margin-top: 0;
+    min-width: 210px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--oc-border);
+    border-radius: 16px;
+    box-shadow: var(--oc-shadow-md);
+    color: var(--oc-text);
+    z-index: 10002;
+}
+
+body.page-index.tema-oscuro .bottom-dock .user-dropdown {
+    background: rgba(38, 12, 34, 0.95);
+    border-color: var(--oc-border);
+    color: var(--oc-text);
+}
+
+body.page-index .bottom-dock .user-info {
+    border-bottom-color: var(--oc-border);
+}
+
+body.page-index .bottom-dock .user-email {
+    color: var(--oc-title);
+}
+
+body.page-index .bottom-dock .user-role-name {
+    font-size: 0.8rem;
+    color: var(--oc-text-muted);
+    margin-top: 2px;
+}
+
+body.page-index .bottom-dock .dropdown-item {
+    color: var(--oc-text);
+    gap: 10px;
+}
+
+body.page-index .bottom-dock .dropdown-item:hover {
+    background: var(--oc-hover-bg);
+}
+
+body.page-index .bottom-dock .dropdown-item.danger {
+    color: var(--oc-rojo-acento);
+}
+
+body.page-index.tema-oscuro .bottom-dock .dropdown-item.danger {
+    color: #E87991;
+}
+
+/* Panel del reproductor expandido: ubicado encima de la barra inferior */
+body.page-index .reproductor-container {
+    position: fixed;
+    bottom: 82px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    min-width: 0;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: var(--oc-shadow-md);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    z-index: 10000;
+}
+
+body.page-index.tema-oscuro .reproductor-container {
+    background: rgba(38, 12, 34, 0.82);
+    border-color: var(--oc-border);
+}
+
+body.page-index .reproductor-info {
+    order: 1;
+    flex: 1 1 calc(100% - 46px);
+    width: auto;
+    min-width: 0;
+}
+
+body.page-index .icono-musica {
+    font-size: 1.25rem;
+    color: var(--oc-primary);
+}
+
+body.page-index.tema-oscuro .icono-musica {
+    color: var(--oc-rosa-300);
+}
+
+body.page-index .cancion-titulo {
+    color: var(--oc-title);
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.page-index .cancion-artista {
+    color: var(--oc-text-muted);
+    font-size: 0.8rem;
+}
+
+body.page-index .btn-minimizar-reproductor {
+    order: 2;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    font-size: 0.85rem;
+    background: var(--oc-accent-soft);
+    color: var(--oc-primary);
+}
+
+body.page-index.tema-oscuro .btn-minimizar-reproductor {
+    color: var(--oc-rosa-300);
+}
+
+body.page-index .reproductor-controles {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+}
+
+body.page-index .btn-control {
+    width: 36px;
+    height: 36px;
+    font-size: 0.85rem;
+    background: linear-gradient(135deg, var(--oc-primary), var(--oc-accent));
+    box-shadow: 0 3px 10px rgba(141, 30, 104, 0.25);
+}
+
+body.page-index .btn-play {
+    width: 44px;
+    height: 44px;
+    font-size: 1rem;
+    background: linear-gradient(135deg, var(--oc-rojo-acento), var(--oc-accent));
+}
+
+body.page-index .btn-reanudar-musica {
+    bottom: 86px;
+    right: 12px;
+    background: linear-gradient(135deg, var(--oc-rojo-acento), var(--oc-accent));
+}
+
+/* ==========================================================================
    RESPONSIVE
    ========================================================================== */
 @media (max-width: 360px) {
     body.page-index .container {
-        padding: 12px;
+        padding: 12px 12px 102px;
+    }
+
+    body.page-index .bottom-dock {
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        padding: 5px 4px;
+        gap: 2px;
+        border-radius: 18px;
+    }
+
+    body.page-index .bottom-dock .dock-btn,
+    body.page-index .bottom-dock .btn-auth,
+    body.page-index .bottom-dock .btn-mis-mensajes,
+    body.page-index .bottom-dock .btn-formulario,
+    body.page-index .bottom-dock .btn-galeria,
+    body.page-index .bottom-dock .btn-admin-galeria,
+    body.page-index .bottom-dock .reproductor-minimizado {
+        min-height: 46px;
+        padding: 5px 2px;
+    }
+
+    body.page-index .bottom-dock .dock-icon,
+    body.page-index .bottom-dock .icono-btn,
+    body.page-index .bottom-dock .icono-formulario,
+    body.page-index .bottom-dock .icono-galeria,
+    body.page-index .bottom-dock .icono-admin {
+        font-size: 0.98rem;
+    }
+
+    body.page-index .bottom-dock .dock-label,
+    body.page-index .bottom-dock .btn-auth .btn-auth-text,
+    body.page-index .bottom-dock .texto-formulario,
+    body.page-index .bottom-dock .texto-galeria {
+        font-size: 0.56rem;
     }
 
     body.page-index .hero {
@@ -511,6 +899,44 @@ body.page-index.tema-oscuro .pie-pagina>p.firma {
 }
 
 @media (min-width: 640px) {
+    body.page-index .container {
+        padding-bottom: 120px;
+    }
+
+    body.page-index .bottom-dock {
+        bottom: 16px;
+        left: 0;
+        right: 0;
+        width: fit-content;
+        min-width: 480px;
+        max-width: calc(100% - 32px);
+        padding: 8px 10px;
+        gap: 8px;
+    }
+
+    body.page-index .bottom-dock .dock-btn,
+    body.page-index .bottom-dock .btn-auth,
+    body.page-index .bottom-dock .btn-mis-mensajes,
+    body.page-index .bottom-dock .btn-formulario,
+    body.page-index .bottom-dock .btn-galeria,
+    body.page-index .bottom-dock .btn-admin-galeria,
+    body.page-index .bottom-dock .reproductor-minimizado {
+        min-width: 72px;
+        padding: 8px 10px;
+    }
+
+    body.page-index .bottom-dock .dock-label,
+    body.page-index .bottom-dock .btn-auth .btn-auth-text,
+    body.page-index .bottom-dock .texto-formulario,
+    body.page-index .bottom-dock .texto-galeria {
+        font-size: 0.7rem;
+    }
+
+    body.page-index .reproductor-container {
+        bottom: 96px;
+        max-width: 440px;
+    }
+
     body.page-index .grid-categorias {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 16px;

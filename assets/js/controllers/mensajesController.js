@@ -18,16 +18,22 @@ class FormularioMensajes {
     crearBotonFormulario() {
         // Verificar si ya existe
         if (document.querySelector('.btn-formulario')) return;
-        
+
+        const dockSlot = document.getElementById('dockSlotFormulario');
         const boton = document.createElement('button');
-        boton.className = 'btn-formulario';
-        boton.innerHTML = `
-            <span class="icono-formulario">✍️</span>
-            <span class="texto-formulario">Agregar Mensaje</span>
-        `;
+        boton.className = dockSlot ? 'btn-formulario dock-btn dock-btn-primary' : 'btn-formulario';
+        boton.innerHTML = dockSlot
+            ? `
+                <span class="icono-formulario dock-icon" aria-hidden="true"><i class="fa-solid fa-pen-nib"></i></span>
+                <span class="texto-formulario dock-label">Escribir</span>
+            `
+            : `
+                <span class="icono-formulario">✍️</span>
+                <span class="texto-formulario">Agregar Mensaje</span>
+            `;
         boton.title = 'Escribe tu propio mensaje romántico';
-        
-        document.body.appendChild(boton);
+
+        (dockSlot || document.body).appendChild(boton);
 
         // 🔐 Verificar permisos y ocultar si es invitado
         (async () => {

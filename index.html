@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="assets/css/estilos.css">
     <link rel="stylesheet" href="assets/css/boton-navidad.css">
     <link rel="stylesheet" href="assets/css/menu-flotante.css?v=2">
-    <link rel="stylesheet" href="assets/css/index-redesign.css?v=3">
+    <link rel="stylesheet" href="assets/css/index-redesign.css?v=4">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <!-- Fuentes -->
@@ -102,16 +102,6 @@
             </div>
         </section>
 
-        <section class="acceso-rapido">
-            <a href="views/mis-mensajes.html" class="btn-mis-mensajes">
-                <span class="icono-btn">✍️</span>
-                <div class="texto-btn">
-                    <strong>Mis Mensajes</strong>
-                    <small id="contadorMisMensajes">0 mensajes guardados</small>
-                </div>
-            </a>
-        </section>
-
         <!-- Menú flotante: acceso a libreta de eventos, pizarra, calendario, música, etc. -->
         <div class="menu-flotante" id="menuFlotante">
             <div class="menu-flotante-toggle" id="menuFlotanteToggle" title="Abrir menú">
@@ -178,13 +168,6 @@
             </div>
         </div>
 
-        <!-- Botón de autenticación -->
-        <div class="auth-container" id="authContainer">
-            <button class="btn-auth" id="btnAuth" title="Iniciar sesión">
-                🔐<span class="btn-auth-text"> Iniciar Sesión</span>
-            </button>
-        </div>
-
         <footer class="pie-pagina">
             <div class="contador-dias">
                 <p class="texto-contador">Llevamos juntos:</p>
@@ -195,6 +178,31 @@
             <p class="firma">— Tu Leonardo que te adora</p>
         </footer>
     </div>
+
+    <!-- Barra inferior unificada (debajo del pie de página al hacer scroll) -->
+    <nav class="bottom-dock" id="bottomDock" aria-label="Accesos rápidos">
+        <div class="dock-slot dock-slot-auth" id="dockSlotAuth">
+            <div class="auth-container" id="authContainer">
+                <button class="btn-auth dock-btn" id="btnAuth" title="Iniciar sesión" onclick="window.location.href='views/login.html'">
+                    <span class="dock-icon" aria-hidden="true"><i class="fa-solid fa-right-to-bracket"></i></span>
+                    <span class="btn-auth-text dock-label">Entrar</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="dock-slot" id="dockSlotMisMensajes">
+            <a href="views/mis-mensajes.html" class="btn-mis-mensajes dock-btn" title="Mis Mensajes">
+                <span class="icono-btn dock-icon" aria-hidden="true"><i class="fa-solid fa-envelope-open-text"></i></span>
+                <span class="dock-label">Mensajes</span>
+                <small id="contadorMisMensajes" class="dock-contador-sr">0 mensajes guardados</small>
+            </a>
+        </div>
+
+        <div class="dock-slot" id="dockSlotFormulario"></div>
+        <div class="dock-slot" id="dockSlotGaleria"></div>
+        <div class="dock-slot" id="dockSlotAdminGaleria"></div>
+        <div class="dock-slot" id="dockSlotMusica"></div>
+    </nav>
 
     <!-- Efectos visuales -->
     <div id="efectos-fondo"></div>
@@ -228,12 +236,12 @@
     <script src="assets/js/services/rolesService.js"></script>
 
     <!--<script src="assets/js/ui/animations.js"></script> -->
-    <script defer src="assets/js/ui/fondoAnimado.js?v=3"></script>
+    <script defer src="assets/js/ui/fondoAnimado.js?v=4"></script>
     <script src="assets/js/ui/cursorEffects.js"></script>
-    <script src="assets/js/services/musicaService.js"></script>
-    <script src="assets/js/controllers/galeriaController.js"></script>
+    <script src="assets/js/services/musicaService.js?v=4"></script>
+    <script src="assets/js/controllers/galeriaController.js?v=4"></script>
     <script src="assets/js/ui/darkMode.js"></script>
-    <script src="assets/js/controllers/mensajesController.js"></script>
+    <script src="assets/js/controllers/mensajesController.js?v=4"></script>
     <script>
         // Contador de días juntos
         function calcularDiasJuntos() {
@@ -331,10 +339,9 @@
 
         // Actualizar botón según estado de autenticación
         async function updateAuthButton(session) {
-            const btnAuth = document.getElementById('btnAuth');
             const authContainer = document.getElementById('authContainer');
 
-            if (!btnAuth || !authContainer) return;
+            if (!authContainer) return;
 
             // Limpiar contenido previo
             authContainer.innerHTML = '';
@@ -343,12 +350,18 @@
                 // Usuario autenticado
                 const user = session.user;
                 const username = user.user_metadata?.username || user.email;
-                const displayName = username.length > 15 ? username.substring(0, 12) + '...' : username;
+                const displayName = username.length > 10 ? username.substring(0, 8) + '...' : username;
 
                 // Verificar si es super admin
                 const isSuperAdmin = await window.rolesService?.isSuperAdmin();
                 const userRole = await window.rolesService?.getCurrentUserRole();
                 const roleInfo = window.rolesService?.getRoleInfo(userRole);
+
+                const roleIconClass = userRole === 'super_admin'
+                    ? 'fa-solid fa-crown'
+                    : userRole === 'admin'
+                        ? 'fa-solid fa-gear'
+                        : 'fa-solid fa-user';
 
                 // Construir menú dinámicamente
                 let menuItems = '';
@@ -357,7 +370,7 @@
                 if (isSuperAdmin) {
                     menuItems += `
                         <button class="dropdown-item" onclick="window.location.href='views/admin-panel.html'">
-                            👑 Panel Admin
+                            <i class="fa-solid fa-crown" aria-hidden="true"></i> Panel Admin
                         </button>
                     `;
                 }
@@ -365,21 +378,26 @@
                 // Opciones comunes
                 menuItems += `
                     <button class="dropdown-item" onclick="window.location.href='views/mis-mensajes.html'">
-                        ✍️ Mis Mensajes
+                        <i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i> Mis Mensajes
                     </button>
                     <button class="dropdown-item danger" onclick="handleLogout()">
-                        🚪 Cerrar Sesión
+                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Cerrar Sesión
                     </button>
                 `;
 
+                const safeUsername = typeof escapeHtml === 'function' ? escapeHtml(username) : username;
+                const safeDisplayName = typeof escapeHtml === 'function' ? escapeHtml(displayName) : displayName;
+                const safeRoleName = roleInfo ? (typeof escapeHtml === 'function' ? escapeHtml(roleInfo.name) : roleInfo.name) : '';
+
                 authContainer.innerHTML = `
-                    <button class="btn-auth logged-in" id="btnUserMenu">
-                        ${roleInfo?.icon || '👤'}<span class="btn-auth-text"> ${displayName}</span>
+                    <button class="btn-auth logged-in dock-btn" id="btnUserMenu" title="${safeUsername}">
+                        <span class="dock-icon" aria-hidden="true"><i class="${roleIconClass}"></i></span>
+                        <span class="btn-auth-text dock-label">${safeDisplayName}</span>
                     </button>
                     <div class="user-dropdown" id="userDropdown">
                         <div class="user-info">
-                            <div class="user-email"><strong>@${username}</strong></div>
-                            ${roleInfo ? `<div style="font-size: 0.85rem; color: #666; margin-top: 0.25rem;">${roleInfo.name}</div>` : ''}
+                            <div class="user-email"><strong>@${safeUsername}</strong></div>
+                            ${safeRoleName ? `<div class="user-role-name">${safeRoleName}</div>` : ''}
                         </div>
                         ${menuItems}
                     </div>
@@ -404,8 +422,9 @@
             } else {
                 // Usuario no autenticado
                 authContainer.innerHTML = `
-                    <button class="btn-auth" onclick="window.location.href='views/login.html'">
-                        🔐<span class="btn-auth-text"> Iniciar Sesión</span>
+                    <button class="btn-auth dock-btn" id="btnAuth" title="Iniciar sesión" onclick="window.location.href='views/login.html'">
+                        <span class="dock-icon" aria-hidden="true"><i class="fa-solid fa-right-to-bracket"></i></span>
+                        <span class="btn-auth-text dock-label">Entrar</span>
                     </button>
                 `;
             }

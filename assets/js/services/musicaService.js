@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 🎵 REPRODUCTOR DE MÚSICA ROMÁNTICA
  * Sistema de audio con controles personalizados
  */
@@ -265,9 +265,56 @@ class ReproductorRomantico {
     crearControles() {
         appLog('🎵 Creando controles del reproductor...');
 
+        const dockMusica = document.getElementById('dockSlotMusica');
+        const usarIconosFA = Boolean(dockMusica);
+
         const controles = document.createElement('div');
         controles.className = 'reproductor-container cargando';
-        controles.innerHTML = `
+        controles.innerHTML = usarIconosFA
+            ? `
+            <div class="reproductor-info">
+                <span class="icono-musica" aria-hidden="true"><i class="fa-solid fa-music"></i></span>
+                <div class="info-cancion">
+                    <div class="cancion-titulo">Música</div>
+                    <div class="cancion-artista">Nuestra melodía</div>
+                </div>
+            </div>
+            
+            <div class="reproductor-controles">
+                <button class="btn-control btn-anterior" title="Anterior">
+                    <span><i class="fa-solid fa-backward-step"></i></span>
+                </button>
+                
+                <button class="btn-control btn-play" title="Reproducir/Pausar">
+                    <span class="icono-play"><i class="fa-solid fa-play"></i></span>
+                    <span class="icono-pause" style="display:none"><i class="fa-solid fa-pause"></i></span>
+                </button>
+                
+                <button class="btn-control btn-siguiente" title="Siguiente">
+                    <span><i class="fa-solid fa-forward-step"></i></span>
+                </button>
+                
+                <button class="btn-control btn-agregar-musica" title="Agregar canción">
+                    <span><i class="fa-solid fa-plus"></i></span>
+                </button>
+                
+                <button class="btn-control btn-ver-playlist" title="Ver playlist">
+                    <span><i class="fa-solid fa-list-ul"></i></span>
+                </button>
+                
+                <div class="volumen-container">
+                    <button class="btn-control btn-volumen" title="Volumen">
+                        <span class="icono-volumen-alto"><i class="fa-solid fa-volume-high"></i></span>
+                        <span class="icono-volumen-bajo" style="display:none"><i class="fa-solid fa-volume-low"></i></span>
+                        <span class="icono-volumen-mute" style="display:none"><i class="fa-solid fa-volume-xmark"></i></span>
+                    </button>
+                    <input type="range" class="volumen-slider" min="0" max="100" value="30">
+                </div>
+            </div>
+            
+            <button class="btn-minimizar-reproductor" title="Minimizar"><i class="fa-solid fa-chevron-down"></i></button>
+        `
+            : `
             <div class="reproductor-info">
                 <span class="icono-musica">🎵</span>
                 <div class="info-cancion">
@@ -326,11 +373,25 @@ class ReproductorRomantico {
 
         // Crear botón flotante minimizadoo
         const botonFlotante = document.createElement('button');
-        botonFlotante.className = 'reproductor-minimizado';
-        botonFlotante.title = 'Abrir reproductor';
-        botonFlotante.innerHTML = '🎵';
-        botonFlotante.style.display = 'none';
-        document.body.appendChild(botonFlotante);
+        botonFlotante.className = dockMusica ? 'reproductor-minimizado dock-btn' : 'reproductor-minimizado';
+        botonFlotante.title = 'Reproductor de música';
+        if (dockMusica) {
+            botonFlotante.innerHTML = `
+                <span class="dock-icon" aria-hidden="true"><i class="fa-solid fa-music"></i></span>
+                <span class="dock-label">Música</span>
+            `;
+            botonFlotante.style.display = 'flex';
+            if (this.minimizado) {
+                controles.style.display = 'none';
+            } else {
+                botonFlotante.classList.add('is-expanded');
+            }
+            dockMusica.appendChild(botonFlotante);
+        } else {
+            botonFlotante.innerHTML = '🎵';
+            botonFlotante.style.display = 'none';
+            document.body.appendChild(botonFlotante);
+        }
 
         appLog('✅ Reproductor creado completamente');
     }
@@ -403,13 +464,21 @@ class ReproductorRomantico {
             console.error('❌ No se encontró .btn-minimizar-reproductor');
         }
 
-        // Abrir desde minimizado
+        // Abrir/cerrar desde botón del dock o minimizado
         const btnFlotante = document.querySelector('.reproductor-minimizado');
         if (btnFlotante) {
             btnFlotante.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                this.maximizar();
+                if (document.getElementById('dockSlotMusica')) {
+                    if (this.minimizado) {
+                        this.maximizar();
+                    } else {
+                        this.minimizar();
+                    }
+                } else {
+                    this.maximizar();
+                }
             });
         }
 
@@ -646,8 +715,17 @@ class ReproductorRomantico {
 
     minimizar() {
         this.minimizado = true;
+        this.guardarEstado();
         const reproductor = document.querySelector('.reproductor-container');
         const botonFlotante = document.querySelector('.reproductor-minimizado');
+        const enDock = Boolean(document.getElementById('dockSlotMusica'));
+
+        if (enDock) {
+            reproductor.style.display = 'none';
+            botonFlotante.style.display = 'flex';
+            botonFlotante.classList.remove('is-expanded');
+            return;
+        }
 
         reproductor.style.animation = 'slideOutRight 0.3s ease';
         setTimeout(() => {
@@ -659,8 +737,18 @@ class ReproductorRomantico {
 
     maximizar() {
         this.minimizado = false;
+        this.guardarEstado();
         const reproductor = document.querySelector('.reproductor-container');
         const botonFlotante = document.querySelector('.reproductor-minimizado');
+        const enDock = Boolean(document.getElementById('dockSlotMusica'));
+
+        if (enDock) {
+            botonFlotante.style.display = 'flex';
+            botonFlotante.classList.add('is-expanded');
+            reproductor.style.display = 'flex';
+            reproductor.style.animation = 'fadeIn 0.25s ease';
+            return;
+        }
 
         botonFlotante.style.animation = 'fadeOut 0.2s ease';
         setTimeout(() => {
