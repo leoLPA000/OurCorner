@@ -19,6 +19,9 @@
 
     <!-- Estilos -->
     <link rel="stylesheet" href="../assets/css/estilos.css">
+    <link rel="stylesheet" href="../assets/css/boton-navidad.css">
+    <link rel="stylesheet" href="../assets/css/index-redesign.css?v=9">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <!-- Fuentes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,13 +30,15 @@
         rel="stylesheet">
 </head>
 
-<body>
+<body class="page-index page-mis-mensajes">
     <div class="container">
         <header class="hero">
-            <a href="../index.html" class="btn-volver" aria-label="Volver a la página principal">← Volver</a>
-            <h1 class="titulo-categoria">✍️ Mis Mensajes</h1>
+            <a href="../index.html" class="btn-volver" aria-label="Volver a la página principal">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver
+            </a>
+            <h1 class="titulo-categoria"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i>Mis Mensajes</h1>
             <p class="mensaje-intro">
-                Tus propias palabras de amor guardadas aquí 💕
+                Tus propias palabras de amor guardadas aquí <i class="fa-solid fa-heart intro-heart" aria-hidden="true"></i>
             </p>
         </header>
 
@@ -42,13 +47,13 @@
                 Filtrar por categoría:
             </label>
             <select id="filtroCategoria" class="filtro-select">
-                <option value="todas">📂 Todas las categorías</option>
-                <option value="feliz">😄 Feliz</option>
-                <option value="triste">😢 Triste</option>
-                <option value="enojada">😤 Enojada</option>
-                <option value="amor">❤️ Amor</option>
-                <option value="nostalgia">🌙 Nostalgia</option>
-                <option value="motivacion">💪 Motivación</option>
+                <option value="todas">Todas las categorías</option>
+                <option value="feliz">Cuando estés feliz</option>
+                <option value="triste">Cuando estés triste</option>
+                <option value="enojada">Cuando estés enojada</option>
+                <option value="amor">Por qué te amo</option>
+                <option value="nostalgia">Cuando me extrañes</option>
+                <option value="motivacion">Cuando necesites fuerza</option>
             </select>
         </section>
 
@@ -56,10 +61,36 @@
             <!-- Los mensajes se cargarán dinámicamente aquí -->
         </section>
 
+        <nav class="paginacion-mensajes" id="paginacionMensajes" style="display:none;" aria-label="Paginación de mensajes"></nav>
+
         <footer class="pie-pagina">
-            <p>Mensajes creados con amor por ti 💕</p>
+            <p>Mensajes creados con amor por ti <i class="fa-solid fa-heart" aria-hidden="true"></i></p>
         </footer>
     </div>
+
+    <!-- Barra inferior unificada (debajo del pie de página al hacer scroll) -->
+    <nav class="bottom-dock" id="bottomDock" aria-label="Accesos rápidos">
+        <div class="dock-slot dock-slot-auth" id="dockSlotAuth">
+            <div class="auth-container" id="authContainer">
+                <button class="btn-auth dock-btn" id="btnAuth" title="Iniciar sesión" onclick="window.location.href='login.html'">
+                    <span class="dock-icon" aria-hidden="true"><i class="fa-solid fa-right-to-bracket"></i></span>
+                    <span class="btn-auth-text dock-label">Entrar</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="dock-slot" id="dockSlotInicio">
+            <a href="../index.html" class="btn-mis-mensajes dock-btn" title="Ir al inicio">
+                <span class="icono-btn dock-icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>
+                <span class="dock-label">Inicio</span>
+            </a>
+        </div>
+
+        <div class="dock-slot" id="dockSlotFormulario"></div>
+        <div class="dock-slot" id="dockSlotGaleria"></div>
+        <div class="dock-slot" id="dockSlotAdminGaleria"></div>
+        <div class="dock-slot" id="dockSlotMusica"></div>
+    </nav>
 
     <!-- Efectos visuales -->
     <div id="efectos-fondo"></div>
@@ -72,100 +103,184 @@
     <script src="../assets/js/services/authService.js"></script>
     <script src="../assets/js/services/rolesService.js"></script>
     <script src="../assets/js/ui/cursorEffects.js"></script>
-    <script src="../assets/js/services/musicaService.js"></script>
-    <script src="../assets/js/controllers/galeriaController.js"></script>
-    <script src="../assets/js/ui/darkMode.js"></script>
-    <script src="../assets/js/controllers/mensajesController.js"></script>
+    <script src="../assets/js/services/musicaService.js?v=4"></script>
+    <script src="../assets/js/controllers/galeriaController.js?v=4"></script>
+    <script src="../assets/js/ui/darkMode.js?v=5"></script>
+    <script src="../assets/js/controllers/mensajesController.js?v=4"></script>
     <script src="../assets/js/models/reaccionesModel.js"></script>
 
     <script>
-        // Cargar y mostrar mensajes personalizados desde Supabase
-        async function cargarMensajesPersonalizados() {
+        const MENSAJES_POR_PAGINA = 10;
+        let mensajesFiltradosActuales = [];
+        let paginaActual = 1;
+        let suscripcionReaccionesIniciada = false;
+        let modoOfflineActivo = false;
+
+        function ordenarMensajesDesc(lista) {
+            return [...(lista || [])].sort((a, b) => {
+                const fechaB = new Date(b.creado_en || b.cachedAt || 0).getTime();
+                const fechaA = new Date(a.creado_en || a.cachedAt || 0).getTime();
+                return fechaB - fechaA;
+            });
+        }
+
+        function renderizarControlesPaginacion(totalElementos) {
+            const paginacion = document.getElementById('paginacionMensajes');
+            if (!paginacion) return;
+
+            // Ocultar controles si hay menos de 10 (o <= 10, es decir 1 sola página)
+            const totalPaginas = Math.ceil(totalElementos / MENSAJES_POR_PAGINA);
+            if (totalElementos < MENSAJES_POR_PAGINA || totalPaginas <= 1) {
+                paginacion.style.display = 'none';
+                paginacion.innerHTML = '';
+                return;
+            }
+
+            paginacion.innerHTML = Array.from({ length: totalPaginas }, (_, idx) => {
+                const num = idx + 1;
+                const esActiva = num === paginaActual;
+                return `
+                    <button
+                        type="button"
+                        class="paginacion-btn${esActiva ? ' active' : ''}"
+                        data-page="${num}"
+                        aria-label="Ir a la página ${num}"
+                        ${esActiva ? 'aria-current="page"' : ''}
+                    >${num}</button>
+                `;
+            }).join('');
+
+            paginacion.style.display = 'flex';
+
+            paginacion.querySelectorAll('.paginacion-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const nuevaPagina = Number(btn.dataset.page);
+                    if (!nuevaPagina || nuevaPagina === paginaActual) return;
+                    renderizarPaginaMensajes(nuevaPagina, { scroll: true });
+                });
+            });
+        }
+
+        function iniciarSuscripcionRealtimeUnaVez() {
+            if (suscripcionReaccionesIniciada) return;
+            if (!window.Reacciones || !window.Reacciones.suscribirReacciones) return;
+
+            suscripcionReaccionesIniciada = true;
+            const subscription = window.Reacciones.suscribirReacciones(async ({ mensajeId }) => {
+                if (!mensajeId) return;
+
+                appLog('🔔 Cambio en tiempo real detectado para:', mensajeId);
+
+                const card = document.querySelector(`.mensaje-personalizado[data-id="${mensajeId}"]`);
+                if (!card) return;
+
+                const btnPrincipal = card.querySelector('.btn-reaction-main');
+                const resumen = card.querySelector('.reaction-summary');
+                if (!btnPrincipal) return;
+
+                try {
+                    const [emoji, counts] = await Promise.all([
+                        window.Reacciones.obtenerEmojiActual(mensajeId),
+                        window.Reacciones.obtenerConteosPorMensaje(mensajeId)
+                    ]);
+                    const hasReaction = !!emoji;
+
+                    const displayEmoji = emoji || '❤️';
+                    const NOMBRES_REACCION = { '😂': 'Me divierte', '❤️': 'Me encanta', '😍': 'Me fascina', '🥹': 'Me conmueve', '🫂': 'Te abrazo' };
+                    const label = hasReaction ? (NOMBRES_REACCION[emoji] || 'Reaccionaste') : 'Reaccionar';
+
+                    btnPrincipal.innerHTML = `
+                        <span class="reaction-emoji">${displayEmoji}</span>
+                        <span class="reaction-text">${label}</span>
+                    `;
+                    btnPrincipal.className = `btn-reaction-main ${hasReaction ? 'reacted' : ''}`;
+
+                    if (resumen) {
+                        const entries = Object.entries(counts || {}).filter(([, c]) => c > 0);
+                        if (entries.length === 0) {
+                            resumen.innerHTML = '';
+                            resumen.classList.remove('visible');
+                        } else {
+                            entries.sort((a, b) => b[1] - a[1]);
+                            const total = entries.reduce((sum, [, c]) => sum + c, 0);
+                            const iconos = entries.slice(0, 3).map(([e]) => `<span class="resumen-emoji">${e}</span>`).join('');
+                            resumen.innerHTML = `${iconos}<span class="resumen-total">${total}</span>`;
+                            resumen.classList.add('visible');
+                        }
+                    }
+                } catch (err) {
+                    console.error('❌ Error actualizando botón en tiempo real:', err);
+                }
+            });
+
+            appLog('🎧 Suscripción de tiempo real activa:', subscription);
+        }
+
+        async function renderizarPaginaMensajes(pagina = 1, { scroll = false } = {}) {
             const contenedor = document.getElementById('mensajesPersonalizados');
-            const filtro = document.getElementById('filtroCategoria').value;
+            const total = mensajesFiltradosActuales.length;
+            const totalPaginas = Math.max(1, Math.ceil(total / MENSAJES_POR_PAGINA));
+            paginaActual = Math.min(Math.max(1, pagina), totalPaginas);
 
-            try {
-                // Verificar que Supabase esté inicializado
-                if (!window.supabaseClient) {
-                    console.error('❌ Supabase no está inicializado');
-                    contenedor.innerHTML = `
-                        <div class="mensaje-vacio-grande">
-                            <div class="icono-vacio">⚠️</div>
-                            <h3>Error de conexión</h3>
-                            <p>No se pudo conectar a Supabase. Verifica tu conexión.</p>
+            if (total === 0) {
+                renderizarControlesPaginacion(0);
+                contenedor.innerHTML = `
+                    <div class="mensaje-vacio-grande">
+                        <div class="icono-vacio"><i class="fa-solid fa-pen-nib" aria-hidden="true"></i></div>
+                        <h3>No hay mensajes aquí todavía</h3>
+                        <p>Usa el botón "Escribir" para crear tu primer mensaje personalizado</p>
+                        <button onclick="document.querySelector('.btn-formulario')?.click()" class="btn-crear-primero">
+                            <i class="fa-solid fa-pen-nib" aria-hidden="true"></i> Crear mi primer mensaje
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const inicio = (paginaActual - 1) * MENSAJES_POR_PAGINA;
+            const visibles = mensajesFiltradosActuales.slice(inicio, inicio + MENSAJES_POR_PAGINA);
+
+            const avisoOffline = modoOfflineActivo
+                ? `
+                    <div style="text-align:center;margin-bottom:18px;">
+                        <span style="background:var(--oc-accent-soft);border:1px solid var(--oc-border);color:var(--oc-title);padding:6px 16px;border-radius:20px;font-size:0.85rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;">
+                            <i class="fa-solid fa-wifi" aria-hidden="true"></i> Modo sin conexión: Mostrando ${total} mensajes guardados localmente
+                        </span>
+                    </div>
+                `
+                : '';
+
+            contenedor.innerHTML = avisoOffline + visibles.map(mensaje => {
+                const fecha = new Date(mensaje.creado_en || mensaje.cachedAt).toLocaleDateString('es-ES', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+
+                return `
+                    <article class="mensaje-card mensaje-personalizado" data-id="${mensaje.id}">
+                        <div class="mensaje-header-personalizado">
+                            <span class="emoji-grande">${mensaje.emoji || '💕'}</span>
+                            <span class="badge-personalizado">Tu mensaje</span>
                         </div>
-                    `;
-                    return;
-                }
-
-                // Cargar mensajes desde Supabase
-                const { data: mensajes, error } = await window.supabaseClient
-                    .from('mensajes')
-                    .select('*')
-                    .order('creado_en', { ascending: false });
-
-                if (error) {
-                    console.error('❌ Error al cargar mensajes:', error);
-                    throw error;
-                }
-
-                appLog('✅ Mensajes cargados desde Supabase:', mensajes.length);
-                if (window.offlineDB && mensajes) {
-                    window.offlineDB.cachearMensajes(mensajes).catch(() => {});
-                }
-
-                // Filtrar mensajes si es necesario
-                const mensajesFiltrados = filtro === 'todas'
-                    ? mensajes
-                    : mensajes.filter(m => m.categoria === filtro);
-
-                if (mensajesFiltrados.length === 0) {
-                    contenedor.innerHTML = `
-                        <div class="mensaje-vacio-grande">
-                            <div class="icono-vacio">✍️</div>
-                            <h3>No hay mensajes aquí todavía</h3>
-                            <p>Usa el botón "Agregar Mensaje" para crear tu primer mensaje personalizado</p>
-                            <button onclick="document.querySelector('.btn-formulario').click()" class="btn-crear-primero">
-                                ✍️ Crear mi primer mensaje
-                            </button>
+                        <p class="mensaje-texto">${escapeHtml(mensaje.texto)}</p>
+                        ${mensaje.nota ? `<p class="mensaje-nota-personalizado"><i class="fa-solid fa-note-sticky" aria-hidden="true"></i> ${escapeHtml(mensaje.nota)}</p>` : ''}
+                        <div class="mensaje-footer-personalizado">
+                            <span class="mensaje-firma">— ${escapeHtml(mensaje.autor || 'Anónimo')}</span>
+                            <span class="mensaje-fecha-creacion">${fecha}</span>
                         </div>
-                    `;
-                    return;
-                }
+                    </article>
+                `;
+            }).join('');
 
-                contenedor.innerHTML = mensajesFiltrados.map(mensaje => {
-                    // Formatear la fecha
-                    const fecha = new Date(mensaje.creado_en).toLocaleDateString('es-ES', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric'
-                    });
+            renderizarControlesPaginacion(total);
 
-                    return `
-                        <article class="mensaje-card mensaje-personalizado" data-id="${mensaje.id}">
-                            <div class="mensaje-header-personalizado">
-                                <span class="emoji-grande">${mensaje.emoji || '💕'}</span>
-                                <span class="badge-personalizado">Tu mensaje</span>
-                            </div>
-                            <p class="mensaje-texto">${escapeHtml(mensaje.texto)}</p>
-                            ${mensaje.nota ? `<p class="mensaje-nota-personalizado">📝 ${escapeHtml(mensaje.nota)}</p>` : ''}
-                            <div class="mensaje-footer-personalizado">
-                                <span class="mensaje-firma">— ${escapeHtml(mensaje.autor || 'Anónimo')}</span>
-                                <span class="mensaje-fecha-creacion">${fecha}</span>
-                            </div>
-                        </article>
-                    `;
-                }).join('');
+            if (scroll) {
+                const inicioLista = document.querySelector('.filtros-section') || contenedor;
+                inicioLista.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
 
-
-
-                // Montar botones de reacciones para cada tarjeta.
-                // Antes se hacían ~4 consultas a Supabase POR CADA mensaje (conteos,
-                // mi reacción, y permisos dos veces) — con muchos mensajes eso son
-                // cientos de peticiones simultáneas y la página se sentía lenta.
-                // Ahora se resuelve todo en un puñado de consultas, una sola vez.
-                appLog('🔍 Buscando tarjetas de mensajes...');
-
+            if (!modoOfflineActivo) {
                 if (!window.Reacciones) {
                     console.error('❌ window.Reacciones no está disponible');
                 } else {
@@ -179,12 +294,8 @@
 
                     articles.forEach(article => {
                         const mensajeId = article.dataset.id;
-                        if (!mensajeId) {
-                            console.warn('❌ Tarjeta sin ID:', article);
-                            return;
-                        }
+                        if (!mensajeId) return;
 
-                        // Contenedor para los botones
                         let wrapper = article.querySelector('.reacciones-wrapper');
                         if (!wrapper) {
                             wrapper = document.createElement('div');
@@ -200,84 +311,65 @@
                             puedeModificar
                         );
 
-                        // 🔐 Solo mostrar botón de eliminar si tiene permisos
                         if (puedeModificar) {
                             const btnEliminar = document.createElement('button');
                             btnEliminar.className = 'btn-eliminar-mensaje-vista';
                             btnEliminar.dataset.id = mensajeId;
                             btnEliminar.title = 'Eliminar mensaje';
-                            btnEliminar.innerHTML = '🗑️ Eliminar';
+                            btnEliminar.innerHTML = '<i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar';
                             btnEliminar.addEventListener('click', () => eliminarMensajeVista(mensajeId));
                             wrapper.appendChild(btnEliminar);
                         }
                     });
-
-                    appLog(`✅ Reacciones y permisos resueltos para ${mensajeIds.length} mensajes en lote`);
                 }
 
-                // Suscripción en tiempo real para actualizar cuando cambien
-                if (window.Reacciones && window.Reacciones.suscribirReacciones) {
-                    const subscription = window.Reacciones.suscribirReacciones(async ({ mensajeId }) => {
-                        if (!mensajeId) return;
-                        
-                        appLog('🔔 Cambio en tiempo real detectado para:', mensajeId);
-                        
-                        const card = document.querySelector(`.mensaje-personalizado[data-id="${mensajeId}"]`);
-                        if (!card) {
-                            console.warn('⚠️ Tarjeta no encontrada para', mensajeId);
-                            return;
-                        }
+                iniciarSuscripcionRealtimeUnaVez();
+            }
+        }
 
-                        const btnPrincipal = card.querySelector('.btn-reaction-main');
-                        const resumen = card.querySelector('.reaction-summary');
-                        if (!btnPrincipal) {
-                            console.warn('⚠️ Botón principal no encontrado para', mensajeId);
-                            return;
-                        }
+        // Cargar y mostrar mensajes personalizados desde Supabase
+        async function cargarMensajesPersonalizados({ reiniciarPagina = false } = {}) {
+            const contenedor = document.getElementById('mensajesPersonalizados');
+            const filtro = document.getElementById('filtroCategoria').value;
+            if (reiniciarPagina) paginaActual = 1;
 
-                        try {
-                            // Refrescar mi propia reacción y el resumen agregado de todos los usuarios
-                            // (el cambio en tiempo real puede venir de OTRA cuenta reaccionando)
-                            const [emoji, counts] = await Promise.all([
-                                window.Reacciones.obtenerEmojiActual(mensajeId),
-                                window.Reacciones.obtenerConteosPorMensaje(mensajeId)
-                            ]);
-                            const hasReaction = !!emoji;
-
-                            appLog('✅ Mi emoji actual:', emoji, '- tiene reacción:', hasReaction, '- conteos:', counts);
-
-                            const displayEmoji = emoji || '❤️';
-                            const NOMBRES_REACCION = { '😂': 'Me divierte', '❤️': 'Me encanta', '😍': 'Me fascina', '🥹': 'Me conmueve', '🫂': 'Te abrazo' };
-                            const label = hasReaction ? (NOMBRES_REACCION[emoji] || 'Reaccionaste') : 'Reaccionar';
-
-                            btnPrincipal.innerHTML = `
-                                <span class="reaction-emoji">${displayEmoji}</span>
-                                <span class="reaction-text">${label}</span>
-                            `;
-                            btnPrincipal.className = `btn-reaction-main ${hasReaction ? 'reacted' : ''}`;
-
-                            if (resumen) {
-                                const entries = Object.entries(counts || {}).filter(([, c]) => c > 0);
-                                if (entries.length === 0) {
-                                    resumen.innerHTML = '';
-                                    resumen.classList.remove('visible');
-                                } else {
-                                    entries.sort((a, b) => b[1] - a[1]);
-                                    const total = entries.reduce((sum, [, c]) => sum + c, 0);
-                                    const iconos = entries.slice(0, 3).map(([e]) => `<span class="resumen-emoji">${e}</span>`).join('');
-                                    resumen.innerHTML = `${iconos}<span class="resumen-total">${total}</span>`;
-                                    resumen.classList.add('visible');
-                                }
-                            }
-
-                            appLog('🔄 Botón y resumen actualizados en tiempo real');
-                        } catch (err) {
-                            console.error('❌ Error actualizando botón en tiempo real:', err);
-                        }
-                    });
-                    
-                    appLog('🎧 Suscripción de tiempo real activa:', subscription);
+            try {
+                // Verificar que Supabase esté inicializado
+                if (!window.supabaseClient) {
+                    console.error('❌ Supabase no está inicializado');
+                    contenedor.innerHTML = `
+                        <div class="mensaje-vacio-grande">
+                            <div class="icono-vacio"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>
+                            <h3>Error de conexión</h3>
+                            <p>No se pudo conectar a Supabase. Verifica tu conexión.</p>
+                        </div>
+                    `;
+                    return;
                 }
+
+                // Cargar mensajes desde Supabase ordenados de más reciente a más antiguo
+                const { data: mensajes, error } = await window.supabaseClient
+                    .from('mensajes')
+                    .select('*')
+                    .order('creado_en', { ascending: false });
+
+                if (error) {
+                    console.error('❌ Error al cargar mensajes:', error);
+                    throw error;
+                }
+
+                appLog('✅ Mensajes cargados desde Supabase:', mensajes.length);
+                if (window.offlineDB && mensajes) {
+                    window.offlineDB.cachearMensajes(mensajes).catch(() => {});
+                }
+
+                const mensajesOrdenados = ordenarMensajesDesc(mensajes);
+                mensajesFiltradosActuales = filtro === 'todas'
+                    ? mensajesOrdenados
+                    : mensajesOrdenados.filter(m => m.categoria === filtro);
+
+                modoOfflineActivo = false;
+                await renderizarPaginaMensajes(paginaActual, { scroll: false });
 
             } catch (err) {
                 console.error('❌ Error al cargar mensajes:', err);
@@ -291,41 +383,17 @@
                 }
 
                 if (mensajesOffline && mensajesOffline.length > 0) {
-                    const mensajesFiltrados = filtro === 'todas'
-                        ? mensajesOffline
-                        : mensajesOffline.filter(m => m.categoria === filtro);
-
-                    contenedor.innerHTML = `
-                        <div style="text-align:center;margin-bottom:18px;">
-                            <span style="background:#fff0f5;border:1px solid #ffd8e7;color:#bf376d;padding:6px 16px;border-radius:20px;font-size:0.85rem;font-weight:600;">
-                                📡 Modo sin conexión: Mostrando ${mensajesFiltrados.length} mensajes guardados localmente
-                            </span>
-                        </div>
-                    ` + mensajesFiltrados.map(mensaje => {
-                        const fecha = new Date(mensaje.creado_en || mensaje.cachedAt).toLocaleDateString('es-ES', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                        });
-                        return `
-                            <article class="mensaje-personalizado" data-id="${mensaje.id}">
-                                <div class="mensaje-header">
-                                    <span class="emoji-categoria">${mensaje.emoji || '❤️'}</span>
-                                    <span class="categoria-badge">${escapeHtml(mensaje.categoria)}</span>
-                                </div>
-                                <p class="mensaje-texto">${escapeHtml(mensaje.texto)}</p>
-                                ${mensaje.nota ? `<p class="mensaje-nota">📝 ${escapeHtml(mensaje.nota)}</p>` : ''}
-                                <div class="mensaje-footer">
-                                    <span class="autor">— ${escapeHtml(mensaje.autor || 'Leo')}</span>
-                                    <span class="fecha">${fecha}</span>
-                                </div>
-                            </article>
-                        `;
-                    }).join('');
+                    const ordenadosOffline = ordenarMensajesDesc(mensajesOffline);
+                    mensajesFiltradosActuales = filtro === 'todas'
+                        ? ordenadosOffline
+                        : ordenadosOffline.filter(m => m.categoria === filtro);
+                    modoOfflineActivo = true;
+                    await renderizarPaginaMensajes(paginaActual, { scroll: false });
                 } else {
+                    renderizarControlesPaginacion(0);
                     contenedor.innerHTML = `
                         <div class="mensaje-vacio-grande">
-                            <div class="icono-vacio">⚠️</div>
+                            <div class="icono-vacio"><i class="fa-solid fa-wifi" aria-hidden="true"></i></div>
                             <h3>Sin conexión a Internet</h3>
                             <p>No se pudieron descargar los mensajes y no hay mensajes locales guardados aún.</p>
                         </div>
@@ -384,7 +452,7 @@
             notificacion.setAttribute('role', 'status');
             notificacion.setAttribute('aria-live', 'polite');
             notificacion.innerHTML = `
-                <span class="notificacion-icono">${tipo === 'info' ? 'ℹ️' : '✅'}</span>
+                <span class="notificacion-icono"><i class="fa-solid ${tipo === 'info' ? 'fa-circle-info' : 'fa-circle-check'}" aria-hidden="true"></i></span>
                 <span class="notificacion-texto">${escapeHtml(mensaje)}</span>
             `;
             document.body.appendChild(notificacion);
@@ -397,18 +465,131 @@
 
         // Cargar al inicio
         document.addEventListener('DOMContentLoaded', () => {
-            cargarMensajesPersonalizados();
+            cargarMensajesPersonalizados({ reiniciarPagina: true });
 
             // Evento de filtro
-            document.getElementById('filtroCategoria').addEventListener('change', cargarMensajesPersonalizados);
+            document.getElementById('filtroCategoria').addEventListener('change', () => {
+                cargarMensajesPersonalizados({ reiniciarPagina: true });
+            });
 
             // Recargar cuando se guarde un nuevo mensaje
             window.addEventListener('storage', (e) => {
                 if (e.key === 'mensajesPersonalizados') {
-                    cargarMensajesPersonalizados();
+                    cargarMensajesPersonalizados({ reiniciarPagina: true });
                 }
             });
         });
+
+        // Autenticación para el menú de usuario en la barra inferior
+        function initAuthUI() {
+            const authContainer = document.getElementById('authContainer');
+            if (!authContainer) return;
+
+            if (window.authService) {
+                window.authService.onAuthStateChange((event, session) => {
+                    updateAuthButton(session);
+                });
+            }
+        }
+
+        async function updateAuthButton(session) {
+            const authContainer = document.getElementById('authContainer');
+            if (!authContainer) return;
+
+            authContainer.innerHTML = '';
+
+            if (session && session.user) {
+                const user = session.user;
+                const username = user.user_metadata?.username || user.email;
+                const displayName = username.length > 10 ? username.substring(0, 8) + '...' : username;
+
+                const isSuperAdmin = await window.rolesService?.isSuperAdmin();
+                const userRole = await window.rolesService?.getCurrentUserRole();
+                const roleInfo = window.rolesService?.getRoleInfo(userRole);
+
+                const roleIconClass = userRole === 'super_admin'
+                    ? 'fa-solid fa-crown'
+                    : userRole === 'admin'
+                        ? 'fa-solid fa-gear'
+                        : 'fa-solid fa-user';
+
+                let menuItems = '';
+                if (isSuperAdmin) {
+                    menuItems += `
+                        <button class="dropdown-item" onclick="window.location.href='admin-panel.html'">
+                            <i class="fa-solid fa-crown" aria-hidden="true"></i> Panel Admin
+                        </button>
+                    `;
+                }
+
+                menuItems += `
+                    <button class="dropdown-item" onclick="window.location.href='../index.html'">
+                        <i class="fa-solid fa-house" aria-hidden="true"></i> Inicio
+                    </button>
+                    <button class="dropdown-item danger" onclick="handleLogout()">
+                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Cerrar Sesión
+                    </button>
+                `;
+
+                const safeUsername = typeof escapeHtml === 'function' ? escapeHtml(username) : username;
+                const safeDisplayName = typeof escapeHtml === 'function' ? escapeHtml(displayName) : displayName;
+                const safeRoleName = roleInfo ? (typeof escapeHtml === 'function' ? escapeHtml(roleInfo.name) : roleInfo.name) : '';
+
+                authContainer.innerHTML = `
+                    <button class="btn-auth logged-in dock-btn" id="btnUserMenu" title="${safeUsername}">
+                        <span class="dock-icon" aria-hidden="true"><i class="${roleIconClass}"></i></span>
+                        <span class="btn-auth-text dock-label">${safeDisplayName}</span>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="user-info">
+                            <div class="user-email"><strong>@${safeUsername}</strong></div>
+                            ${safeRoleName ? `<div class="user-role-name">${safeRoleName}</div>` : ''}
+                        </div>
+                        ${menuItems}
+                    </div>
+                `;
+
+                const btnUserMenu = document.getElementById('btnUserMenu');
+                const userDropdown = document.getElementById('userDropdown');
+
+                btnUserMenu.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    userDropdown.classList.toggle('show');
+                });
+
+                document.addEventListener('click', () => {
+                    if (userDropdown) {
+                        userDropdown.classList.remove('show');
+                    }
+                });
+            } else {
+                authContainer.innerHTML = `
+                    <button class="btn-auth dock-btn" id="btnAuth" title="Iniciar sesión" onclick="window.location.href='login.html'">
+                        <span class="dock-icon" aria-hidden="true"><i class="fa-solid fa-right-to-bracket"></i></span>
+                        <span class="btn-auth-text dock-label">Entrar</span>
+                    </button>
+                `;
+            }
+        }
+
+        async function handleLogout() {
+            if (!confirm('¿Estás seguro de que quieres cerrar sesión?')) return;
+
+            try {
+                const result = await window.authService.signOut();
+                if (result.success) {
+                    alert('Sesión cerrada exitosamente');
+                    window.location.reload();
+                } else {
+                    alert('Error al cerrar sesión: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error al cerrar sesión');
+                console.error(error);
+            }
+        }
+
+        window.addEventListener('load', initAuthUI);
     </script>
 
     <style>
