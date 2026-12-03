@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="assets/css/estilos.css">
     <link rel="stylesheet" href="assets/css/boton-navidad.css">
     <link rel="stylesheet" href="assets/css/menu-flotante.css?v=2">
-    <link rel="stylesheet" href="assets/css/index-redesign.css?v=7">
+    <link rel="stylesheet" href="assets/css/index-redesign.css?v=8">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <!-- Fuentes -->
@@ -38,7 +38,7 @@
     <div class="container">
         <header class="hero">
             <div class="hero-brand">
-                <img src="galeria/icono.png" alt="OurCorner R&amp;L" class="hero-logo">
+                <!-- <img src="galeria/icono.png" alt="OurCorner R&amp;L" class="hero-logo"> -->
             </div>
             <h1 class="titulo-principal">Para ti, Rocío<i class="fa-solid fa-heart hero-heart" aria-hidden="true"></i>
             </h1>
@@ -161,7 +161,7 @@
                 <p class="texto-pequeno">Desde el 8 de octubre, 2025 💕</p>
             </div>
             <p>Con todo mi amor para Rocío Milagros 💕</p>
-            <p class="firma">— Tu Leonardo que te adora</p>
+            <div class="firma"> Tu Leonardo que te adora</div>
         </footer>
     </div>
 
@@ -169,7 +169,8 @@
     <nav class="bottom-dock" id="bottomDock" aria-label="Accesos rápidos">
         <div class="dock-slot dock-slot-auth" id="dockSlotAuth">
             <div class="auth-container" id="authContainer">
-                <button class="btn-auth dock-btn" id="btnAuth" title="Iniciar sesión" onclick="window.location.href='views/login.html'">
+                <button class="btn-auth dock-btn" id="btnAuth" title="Iniciar sesión"
+                    onclick="window.location.href='views/login.html'">
                     <span class="dock-icon" aria-hidden="true"><i class="fa-solid fa-right-to-bracket"></i></span>
                     <span class="btn-auth-text dock-label">Entrar</span>
                 </button>
@@ -178,7 +179,8 @@
 
         <div class="dock-slot" id="dockSlotMisMensajes">
             <a href="views/mis-mensajes.html" class="btn-mis-mensajes dock-btn" title="Mis Mensajes">
-                <span class="icono-btn dock-icon" aria-hidden="true"><i class="fa-solid fa-envelope-open-text"></i></span>
+                <span class="icono-btn dock-icon" aria-hidden="true"><i
+                        class="fa-solid fa-envelope-open-text"></i></span>
                 <span class="dock-label">Mensajes</span>
                 <small id="contadorMisMensajes" class="dock-contador-sr">0 mensajes guardados</small>
             </a>

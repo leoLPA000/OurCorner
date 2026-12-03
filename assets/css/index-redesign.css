@@ -532,8 +532,21 @@ body.page-index .pie-pagina>p {
     text-shadow: var(--oc-text-halo);
 }
 
-body.page-index .pie-pagina>p.firma {
+body.page-index .pie-pagina .firma {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 16px;
+    margin-top: 4px;
+    border-radius: 999px;
+    background: var(--oc-accent-soft);
+    border: 1px solid var(--oc-border);
     color: var(--oc-rojo-acento);
+    font-family: var(--font-cuerpo);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-shadow: var(--oc-text-halo);
 }
 
 body.page-index.tema-oscuro .pie-pagina {
@@ -545,8 +558,10 @@ body.page-index.tema-oscuro .pie-pagina>p {
     color: var(--oc-text-secondary);
 }
 
-body.page-index.tema-oscuro .pie-pagina>p.firma {
+body.page-index.tema-oscuro .pie-pagina .firma {
     color: #E87991;
+    background: var(--oc-accent-soft);
+    border-color: var(--oc-border);
 }
 
 /* ==========================================================================
