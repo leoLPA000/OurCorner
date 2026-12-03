@@ -386,26 +386,100 @@ body.page-index .categoria-card .icono {
     justify-content: center;
     font-size: 1.15rem;
     margin-bottom: 10px;
-    background: var(--oc-accent-soft);
-    color: var(--oc-primary);
-    border: 1px solid var(--oc-border);
+    background: var(--cat-bg, var(--oc-accent-soft));
+    color: var(--cat-color, var(--oc-primary));
+    border: 1px solid var(--cat-border, var(--oc-border));
     animation: none;
-    transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+    transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
 }
 
 body.page-index .categoria-card:hover .icono {
     transform: scale(1.08);
-    background: var(--oc-primary);
-    color: var(--oc-text-inverse);
+    background: var(--cat-color, var(--oc-primary));
+    color: #FFFFFF;
+    border-color: transparent;
 }
 
 body.page-index.tema-oscuro .categoria-card .icono {
-    color: var(--oc-rosa-300);
+    color: var(--cat-color, var(--oc-rosa-300));
 }
 
 body.page-index.tema-oscuro .categoria-card:hover .icono {
-    background: var(--oc-accent);
+    background: var(--cat-color, var(--oc-accent));
     color: var(--oc-vino-900);
+}
+
+/* Colores expresivos para cada emoción */
+body.page-index .categoria-card.feliz {
+    --cat-color: #D97706;
+    --cat-bg: rgba(245, 158, 11, 0.16);
+    --cat-border: rgba(245, 158, 11, 0.36);
+}
+
+body.page-index .categoria-card.triste {
+    --cat-color: #2563EB;
+    --cat-bg: rgba(59, 130, 246, 0.15);
+    --cat-border: rgba(59, 130, 246, 0.34);
+}
+
+body.page-index .categoria-card.enojada {
+    --cat-color: #EA580C;
+    --cat-bg: rgba(249, 115, 22, 0.16);
+    --cat-border: rgba(249, 115, 22, 0.35);
+}
+
+body.page-index .categoria-card.amor {
+    --cat-color: #f50541;
+    --cat-bg: rgba(245, 5, 65, 0.14);
+    --cat-border: rgba(245, 5, 65, 0.32);
+}
+
+body.page-index .categoria-card.nostalgia {
+    --cat-color: #7C3AED;
+    --cat-bg: rgba(130, 70, 198, 0.16);
+    --cat-border: rgba(130, 70, 198, 0.35);
+}
+
+body.page-index .categoria-card.motivacion {
+    --cat-color: #D69E16;
+    --cat-bg: rgba(245, 190, 50, 0.15);
+    --cat-border: rgba(245, 190, 50, 0.38);
+}
+
+body.page-index.tema-oscuro .categoria-card.feliz {
+    --cat-color: #FBBF24;
+    --cat-bg: rgba(251, 191, 36, 0.18);
+    --cat-border: rgba(251, 191, 36, 0.40);
+}
+
+body.page-index.tema-oscuro .categoria-card.triste {
+    --cat-color: #60A5FA;
+    --cat-bg: rgba(96, 165, 250, 0.18);
+    --cat-border: rgba(96, 165, 250, 0.40);
+}
+
+body.page-index.tema-oscuro .categoria-card.enojada {
+    --cat-color: #FB923C;
+    --cat-bg: rgba(251, 146, 60, 0.18);
+    --cat-border: rgba(251, 146, 60, 0.40);
+}
+
+body.page-index.tema-oscuro .categoria-card.amor {
+    --cat-color: #FB7185;
+    --cat-bg: rgba(251, 113, 133, 0.20);
+    --cat-border: rgba(251, 113, 133, 0.42);
+}
+
+body.page-index.tema-oscuro .categoria-card.nostalgia {
+    --cat-color: #C084FC;
+    --cat-bg: rgba(192, 132, 252, 0.18);
+    --cat-border: rgba(192, 132, 252, 0.40);
+}
+
+body.page-index.tema-oscuro .categoria-card.motivacion {
+    --cat-color: #34D399;
+    --cat-bg: rgba(52, 211, 153, 0.18);
+    --cat-border: rgba(52, 211, 153, 0.40);
 }
 
 body.page-index .categoria-card h3 {
@@ -910,11 +984,11 @@ body.page-index .tema-toggle .toggle-slider:before {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
-body.page-index .tema-toggle input:checked + .toggle-slider {
+body.page-index .tema-toggle input:checked+.toggle-slider {
     background: linear-gradient(135deg, #8246C6, #D63B9B);
 }
 
-body.page-index .tema-toggle input:checked + .toggle-slider:before {
+body.page-index .tema-toggle input:checked+.toggle-slider:before {
     transform: translateX(18px);
 }
 
