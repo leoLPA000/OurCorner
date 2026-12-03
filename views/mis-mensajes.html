@@ -20,7 +20,7 @@
     <!-- Estilos -->
     <link rel="stylesheet" href="../assets/css/estilos.css">
     <link rel="stylesheet" href="../assets/css/boton-navidad.css">
-    <link rel="stylesheet" href="../assets/css/index-redesign.css?v=9">
+    <link rel="stylesheet" href="../assets/css/index-redesign.css?v=10">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <!-- Fuentes -->
@@ -33,9 +33,6 @@
 <body class="page-index page-mis-mensajes">
     <div class="container">
         <header class="hero">
-            <a href="../index.html" class="btn-volver" aria-label="Volver a la página principal">
-                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver
-            </a>
             <h1 class="titulo-categoria"><i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i>Mis Mensajes</h1>
             <p class="mensaje-intro">
                 Tus propias palabras de amor guardadas aquí <i class="fa-solid fa-heart intro-heart" aria-hidden="true"></i>
@@ -43,10 +40,11 @@
         </header>
 
         <section class="filtros-section">
-            <label for="filtroCategoria" class="filtro-label">
+            <span id="filtroCategoriaLabel" class="filtro-label">
                 Filtrar por categoría:
-            </label>
-            <select id="filtroCategoria" class="filtro-select">
+            </span>
+
+            <select id="filtroCategoria" class="filtro-select-native" aria-hidden="true" tabindex="-1">
                 <option value="todas">Todas las categorías</option>
                 <option value="feliz">Cuando estés feliz</option>
                 <option value="triste">Cuando estés triste</option>
@@ -55,6 +53,63 @@
                 <option value="nostalgia">Cuando me extrañes</option>
                 <option value="motivacion">Cuando necesites fuerza</option>
             </select>
+
+            <div class="categoria-dropdown" id="categoriaDropdown">
+                <button
+                    type="button"
+                    class="categoria-dropdown-trigger"
+                    id="categoriaDropdownTrigger"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                    aria-labelledby="filtroCategoriaLabel categoriaDropdownText"
+                >
+                    <span class="categoria-opt-icon cat-todas" id="categoriaDropdownIcon" aria-hidden="true">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </span>
+                    <span class="categoria-dropdown-text" id="categoriaDropdownText">Todas las categorías</span>
+                    <span class="categoria-dropdown-arrow" aria-hidden="true">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </span>
+                </button>
+
+                <ul class="categoria-dropdown-menu" id="categoriaDropdownMenu" role="listbox" aria-labelledby="filtroCategoriaLabel">
+                    <li role="option" class="categoria-dropdown-option is-selected" data-value="todas" aria-selected="true" tabindex="0">
+                        <span class="categoria-opt-icon cat-todas" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
+                        <span class="categoria-opt-label">Todas las categorías</span>
+                        <span class="categoria-opt-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                    </li>
+                    <li role="option" class="categoria-dropdown-option" data-value="feliz" aria-selected="false" tabindex="0">
+                        <span class="categoria-opt-icon cat-feliz" aria-hidden="true"><i class="fa-solid fa-face-laugh-beam"></i></span>
+                        <span class="categoria-opt-label">Cuando estés feliz</span>
+                        <span class="categoria-opt-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                    </li>
+                    <li role="option" class="categoria-dropdown-option" data-value="triste" aria-selected="false" tabindex="0">
+                        <span class="categoria-opt-icon cat-triste" aria-hidden="true"><i class="fa-solid fa-cloud-rain"></i></span>
+                        <span class="categoria-opt-label">Cuando estés triste</span>
+                        <span class="categoria-opt-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                    </li>
+                    <li role="option" class="categoria-dropdown-option" data-value="enojada" aria-selected="false" tabindex="0">
+                        <span class="categoria-opt-icon cat-enojada" aria-hidden="true"><i class="fa-solid fa-fire"></i></span>
+                        <span class="categoria-opt-label">Cuando estés enojada</span>
+                        <span class="categoria-opt-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                    </li>
+                    <li role="option" class="categoria-dropdown-option" data-value="amor" aria-selected="false" tabindex="0">
+                        <span class="categoria-opt-icon cat-amor" aria-hidden="true"><i class="fa-solid fa-heart"></i></span>
+                        <span class="categoria-opt-label">Por qué te amo</span>
+                        <span class="categoria-opt-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                    </li>
+                    <li role="option" class="categoria-dropdown-option" data-value="nostalgia" aria-selected="false" tabindex="0">
+                        <span class="categoria-opt-icon cat-nostalgia" aria-hidden="true"><i class="fa-solid fa-moon"></i></span>
+                        <span class="categoria-opt-label">Cuando me extrañes</span>
+                        <span class="categoria-opt-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                    </li>
+                    <li role="option" class="categoria-dropdown-option" data-value="motivacion" aria-selected="false" tabindex="0">
+                        <span class="categoria-opt-icon cat-motivacion" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+                        <span class="categoria-opt-label">Cuando necesites fuerza</span>
+                        <span class="categoria-opt-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                    </li>
+                </ul>
+            </div>
         </section>
 
         <section class="mensajes-personalizados" id="mensajesPersonalizados">
@@ -463,8 +518,85 @@
             }, 3000);
         }
 
+        function initFiltroCategoriaDropdown() {
+            const select = document.getElementById('filtroCategoria');
+            const dropdown = document.getElementById('categoriaDropdown');
+            const trigger = document.getElementById('categoriaDropdownTrigger');
+            const menu = document.getElementById('categoriaDropdownMenu');
+            const triggerIcon = document.getElementById('categoriaDropdownIcon');
+            const triggerText = document.getElementById('categoriaDropdownText');
+            if (!select || !dropdown || !trigger || !menu) return;
+
+            const opciones = Array.from(menu.querySelectorAll('.categoria-dropdown-option'));
+
+            const cerrar = () => {
+                dropdown.classList.remove('is-open');
+                trigger.setAttribute('aria-expanded', 'false');
+            };
+
+            const seleccionarOpcion = (opt) => {
+                const value = opt.dataset.value;
+                const iconEl = opt.querySelector('.categoria-opt-icon');
+                const labelEl = opt.querySelector('.categoria-opt-label');
+
+                select.value = value;
+
+                opciones.forEach(item => {
+                    const active = item === opt;
+                    item.classList.toggle('is-selected', active);
+                    item.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+
+                if (iconEl && triggerIcon) {
+                    triggerIcon.className = iconEl.className;
+                    triggerIcon.innerHTML = iconEl.innerHTML;
+                }
+                if (labelEl && triggerText) {
+                    triggerText.textContent = labelEl.textContent;
+                }
+
+                cerrar();
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            };
+
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const abierto = dropdown.classList.toggle('is-open');
+                trigger.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+            });
+
+            opciones.forEach(opt => {
+                opt.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    seleccionarOpcion(opt);
+                });
+                opt.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        seleccionarOpcion(opt);
+                    } else if (e.key === 'Escape') {
+                        cerrar();
+                        trigger.focus();
+                    }
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!dropdown.contains(e.target)) {
+                    cerrar();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && dropdown.classList.contains('is-open')) {
+                    cerrar();
+                }
+            });
+        }
+
         // Cargar al inicio
         document.addEventListener('DOMContentLoaded', () => {
+            initFiltroCategoriaDropdown();
             cargarMensajesPersonalizados({ reiniciarPagina: true });
 
             // Evento de filtro

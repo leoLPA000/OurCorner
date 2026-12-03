@@ -1373,32 +1373,9 @@ body.page-index .notif-dot {
    VISTA: MIS MENSAJES (views/mis-mensajes.html)
    Misma paleta Rosa y Vino, tema y barra inferior sin figura animada.
    ========================================================================== */
-body.page-mis-mensajes .container {
-    padding-top: 58px;
-}
-
 body.page-mis-mensajes .hero {
     padding-top: 22px;
     margin-bottom: 18px;
-}
-
-body.page-mis-mensajes .btn-volver {
-    background: var(--oc-accent-soft);
-    color: var(--oc-title);
-    border: 1px solid var(--oc-border);
-    box-shadow: var(--oc-shadow-sm);
-    font-size: 0.9rem;
-    padding: 8px 16px;
-}
-
-body.page-mis-mensajes .btn-volver:hover {
-    background: var(--oc-primary);
-    color: #FFFFFF;
-    border-color: transparent;
-}
-
-body.page-mis-mensajes.tema-oscuro .btn-volver {
-    color: var(--oc-rosa-100);
 }
 
 body.page-mis-mensajes .titulo-categoria {
@@ -1421,6 +1398,8 @@ body.page-mis-mensajes .titulo-categoria i {
 
 body.page-mis-mensajes .filtros-section {
     margin: 18px 0 22px;
+    position: relative;
+    z-index: 50;
 }
 
 body.page-mis-mensajes .filtro-label {
@@ -1428,18 +1407,169 @@ body.page-mis-mensajes .filtro-label {
     font-weight: 600;
 }
 
-body.page-mis-mensajes .filtro-select {
-    background: var(--oc-surface-elevated);
-    color: var(--oc-text);
-    border: 1.5px solid var(--oc-border-strong);
-    box-shadow: var(--oc-shadow-sm);
-    backdrop-filter: blur(8px);
+body.page-mis-mensajes .filtro-select-native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
 }
 
-body.page-mis-mensajes .filtro-select:focus {
+body.page-mis-mensajes .categoria-dropdown {
+    position: relative;
+    width: min(320px, 100%);
+    margin: 0 auto;
+}
+
+body.page-mis-mensajes .categoria-dropdown-trigger {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: var(--oc-surface-elevated);
+    border: 1.5px solid var(--oc-border-strong);
+    box-shadow: var(--oc-shadow-sm);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--oc-text);
+    font-family: var(--font-texto);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
+}
+
+body.page-mis-mensajes .categoria-dropdown-trigger:hover {
+    border-color: var(--oc-accent);
+    box-shadow: var(--oc-shadow-md);
+}
+
+body.page-mis-mensajes .categoria-dropdown-trigger:focus-visible {
     outline: none;
     box-shadow: var(--oc-focus-ring);
 }
+
+body.page-mis-mensajes .categoria-dropdown-text {
+    flex: 1;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.page-mis-mensajes .categoria-dropdown-arrow {
+    color: var(--oc-primary);
+    font-size: 0.8rem;
+    transition: transform 0.22s ease;
+}
+
+body.page-mis-mensajes .categoria-dropdown.is-open .categoria-dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+body.page-mis-mensajes .categoria-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--oc-border);
+    box-shadow: 0 14px 36px rgba(80, 17, 62, 0.18);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: none;
+    z-index: 200;
+    animation: fadeIn 0.18s ease;
+}
+
+body.page-mis-mensajes.tema-oscuro .categoria-dropdown-menu {
+    background: rgba(38, 12, 34, 0.96);
+    border-color: var(--oc-border);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+body.page-mis-mensajes .categoria-dropdown.is-open .categoria-dropdown-menu {
+    display: block;
+}
+
+body.page-mis-mensajes .categoria-dropdown-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    color: var(--oc-text);
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+body.page-mis-mensajes .categoria-dropdown-option:hover,
+body.page-mis-mensajes .categoria-dropdown-option:focus-visible {
+    outline: none;
+    background: var(--oc-hover-bg);
+}
+
+body.page-mis-mensajes .categoria-dropdown-option.is-selected {
+    background: var(--oc-accent-soft);
+    color: var(--oc-title);
+    font-weight: 700;
+}
+
+body.page-mis-mensajes .categoria-opt-label {
+    flex: 1;
+    text-align: left;
+}
+
+body.page-mis-mensajes .categoria-opt-check {
+    color: var(--oc-accent);
+    font-size: 0.85rem;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+body.page-mis-mensajes .categoria-dropdown-option.is-selected .categoria-opt-check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+body.page-mis-mensajes .categoria-opt-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    background: var(--cat-bg, var(--oc-accent-soft));
+    color: var(--cat-color, var(--oc-primary));
+    border: 1px solid var(--cat-border, var(--oc-border));
+}
+
+body.page-mis-mensajes .cat-todas { --cat-color: var(--oc-primary); --cat-bg: var(--oc-accent-soft); --cat-border: var(--oc-border); }
+body.page-mis-mensajes .cat-feliz { --cat-color: #D97706; --cat-bg: rgba(245, 158, 11, 0.16); --cat-border: rgba(245, 158, 11, 0.36); }
+body.page-mis-mensajes .cat-triste { --cat-color: #2563EB; --cat-bg: rgba(59, 130, 246, 0.15); --cat-border: rgba(59, 130, 246, 0.34); }
+body.page-mis-mensajes .cat-enojada { --cat-color: #EA580C; --cat-bg: rgba(249, 115, 22, 0.16); --cat-border: rgba(249, 115, 22, 0.35); }
+body.page-mis-mensajes .cat-amor { --cat-color: #f50541; --cat-bg: rgba(245, 5, 65, 0.14); --cat-border: rgba(245, 5, 65, 0.32); }
+body.page-mis-mensajes .cat-nostalgia { --cat-color: #7C3AED; --cat-bg: rgba(130, 70, 198, 0.16); --cat-border: rgba(130, 70, 198, 0.35); }
+body.page-mis-mensajes .cat-motivacion { --cat-color: #059669; --cat-bg: rgba(16, 185, 129, 0.15); --cat-border: rgba(16, 185, 129, 0.34); }
+
+body.page-mis-mensajes.tema-oscuro .cat-todas { --cat-color: var(--oc-rosa-300); }
+body.page-mis-mensajes.tema-oscuro .cat-feliz { --cat-color: #FBBF24; }
+body.page-mis-mensajes.tema-oscuro .cat-triste { --cat-color: #60A5FA; }
+body.page-mis-mensajes.tema-oscuro .cat-enojada { --cat-color: #FB923C; }
+body.page-mis-mensajes.tema-oscuro .cat-amor { --cat-color: #FB7185; }
+body.page-mis-mensajes.tema-oscuro .cat-nostalgia { --cat-color: #C084FC; }
+body.page-mis-mensajes.tema-oscuro .cat-motivacion { --cat-color: #34D399; }
 
 body.page-mis-mensajes .mensaje-card.mensaje-personalizado {
     background: var(--oc-surface-elevated);
