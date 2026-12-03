@@ -76,28 +76,28 @@
        hacia abajo-derecha, la única zona visible desde esa esquina.
        El escalado va combinado dentro de `transform` (no como propiedad
        `scale` aparte) para máxima compatibilidad entre navegadores. */
-    transform: rotate(calc(180deg + 90deg / 7 * var(--i))) scale(0);
+    transform: rotate(calc(180deg + 30deg * var(--i))) scale(0);
     transform-origin: 140px;
     transition-delay: calc(0.05s * var(--i));
     pointer-events: none;
 }
 
 .menu-flotante.active li {
-    transform: rotate(calc(180deg + 90deg / 7 * var(--i))) scale(1);
+    transform: rotate(calc(180deg + 30deg * var(--i))) scale(1);
     pointer-events: auto;
 }
 
 .menu-flotante li a {
     position: relative;
     display: flex;
-    transform: rotate(calc(-180deg - 90deg / 7 * var(--i)));
-    width: 60px;
-    height: 60px;
+    transform: rotate(calc(-180deg - 30deg * var(--i)));
+    width: 56px;
+    height: 56px;
     background-color: #fff;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    font-size: 1.75rem;
+    font-size: 1.55rem;
     color: var(--clr);
     box-shadow: 0 3px 4px rgba(0, 0, 0, 0.15);
     transition: 0.5s;
