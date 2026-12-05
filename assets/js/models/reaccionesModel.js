@@ -272,6 +272,32 @@ function renderResumenReacciones(el, counts) {
   el.classList.add('visible');
 }
 
+// Marca la reacción activa dentro del menú desplegado
+function syncSelectedOption(menuEl, miEmoji) {
+  if (!menuEl) return;
+  menuEl.querySelectorAll('.reaction-option').forEach(opt => {
+    const selected = !!miEmoji && opt.dataset.emoji === miEmoji;
+    opt.classList.toggle('is-selected', selected);
+    opt.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  });
+}
+
+// Cierra cualquier otro menú de reacciones abierto en la página
+function cerrarOtrosMenusReaccion(exceptoMenu = null) {
+  document.querySelectorAll('.reaction-menu:not(.hidden)').forEach(menu => {
+    if (menu !== exceptoMenu) {
+      menu.classList.remove('show');
+      setTimeout(() => {
+        if (!menu.classList.contains('show')) {
+          menu.classList.add('hidden');
+        }
+      }, 180);
+      const trigger = menu.closest('.reaction-main-container')?.querySelector('.btn-reaction-main');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
 // Helper para montar botón de reacciones con menú desplegable
 async function montarBotonesDeReaccion(contenedor, mensajeId, initialCounts = {}, miReaccionInicial, canReactInicial) {
   appLog('🔧 Montando botón de reacciones para mensaje:', mensajeId);
@@ -293,163 +319,121 @@ async function montarBotonesDeReaccion(contenedor, mensajeId, initialCounts = {}
 
   // Botón principal
   const btnPrincipal = document.createElement('button');
+  btnPrincipal.type = 'button';
   btnPrincipal.className = 'btn-reaction-main';
+  btnPrincipal.setAttribute('aria-haspopup', 'true');
+  btnPrincipal.setAttribute('aria-expanded', 'false');
   updateMainButton(btnPrincipal, null, false);
 
-  // Resumen agregado (estilo Facebook: emojis usados + total, de todos los usuarios)
+  // Resumen agregado (cápsula con emojis + total)
   const resumenReacciones = document.createElement('div');
   resumenReacciones.className = 'reaction-summary';
   renderResumenReacciones(resumenReacciones, initialCounts);
 
-  // Obtener MI emoji actual y actualizar botón.
-  // Si ya se pasó `miReaccionInicial` (consulta en lote hecha por el llamador),
-  // se usa directo y se evita una consulta a Supabase por cada mensaje.
+  // Menú desplegable flotante
+  const menuReacciones = document.createElement('div');
+  menuReacciones.className = 'reaction-menu hidden';
+  menuReacciones.setAttribute('role', 'dialog');
+  menuReacciones.setAttribute('aria-label', 'Reaccionar al mensaje');
+
+  const menuHeader = document.createElement('div');
+  menuHeader.className = 'reaction-menu-header';
+
+  const menuTitle = document.createElement('span');
+  menuTitle.className = 'reaction-menu-title';
+  menuTitle.textContent = 'Reaccionar al mensaje';
+
+  const btnCloseMenu = document.createElement('button');
+  btnCloseMenu.type = 'button';
+  btnCloseMenu.className = 'reaction-menu-close';
+  btnCloseMenu.setAttribute('aria-label', 'Cerrar selector de reacciones');
+  btnCloseMenu.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+  btnCloseMenu.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hideMenu();
+  });
+
+  menuHeader.appendChild(menuTitle);
+  menuHeader.appendChild(btnCloseMenu);
+  menuReacciones.appendChild(menuHeader);
+
+  const optionsGrid = document.createElement('div');
+  optionsGrid.className = 'reaction-options-row';
+
+  // Conservar el conjunto de reacciones configurado en el sistema
+  const emojisDisponibles = ['❤️', '😍', '😂', '🥹', '🫂'];
+  emojisDisponibles.forEach(emoji => {
+    const btnEmoji = document.createElement('button');
+    btnEmoji.type = 'button';
+    btnEmoji.className = 'reaction-option';
+    btnEmoji.textContent = emoji;
+    btnEmoji.dataset.emoji = emoji;
+    btnEmoji.title = NOMBRES_REACCION[emoji] || '';
+    btnEmoji.setAttribute('aria-label', NOMBRES_REACCION[emoji] || emoji);
+    btnEmoji.setAttribute('aria-pressed', 'false');
+
+    btnEmoji.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      hideMenu();
+      await handleReaction(mensajeId, emoji, btnPrincipal, contenedor, resumenReacciones, menuReacciones);
+    });
+
+    optionsGrid.appendChild(btnEmoji);
+  });
+
+  menuReacciones.appendChild(optionsGrid);
+
+  // Obtener MI emoji actual y actualizar botón + selección activa
   if (miReaccionInicial !== undefined) {
     updateMainButton(btnPrincipal, miReaccionInicial, !!miReaccionInicial);
+    syncSelectedOption(menuReacciones, miReaccionInicial);
   } else {
     obtenerEmojiActual(mensajeId).then(emoji => {
       const hasReaction = !!emoji;
       appLog(`📝 Mi emoji actual para ${mensajeId}:`, emoji, '- tiene reacción:', hasReaction);
       updateMainButton(btnPrincipal, emoji, hasReaction);
+      syncSelectedOption(menuReacciones, emoji);
     }).catch(err => {
       console.warn('Error obteniendo mi emoji actual:', err);
       updateMainButton(btnPrincipal, null, false);
     });
   }
 
-  // Menú desplegable
-  const menuReacciones = document.createElement('div');
-  menuReacciones.className = 'reaction-menu hidden';
-
-  const emojisDisponibles = ['😂', '❤️', '😍', '🥹', '🫂'];
-  emojisDisponibles.forEach(emoji => {
-    const btnEmoji = document.createElement('button');
-    btnEmoji.className = 'reaction-option';
-    btnEmoji.textContent = emoji;
-    btnEmoji.dataset.emoji = emoji;
-    btnEmoji.title = NOMBRES_REACCION[emoji] || '';
-
-    btnEmoji.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      hideMenu();
-      await handleReaction(mensajeId, emoji, btnPrincipal, contenedor, resumenReacciones);
-    });
-
-    menuReacciones.appendChild(btnEmoji);
-  });
-
-  // Variables para hold detection
-  let holdTimeout;
-  let isHolding = false;
-
   // 🔐 Si no tiene permisos, deshabilitar interacciones
   if (!canReact) {
     btnPrincipal.disabled = true;
     btnPrincipal.title = 'Solo los administradores pueden reaccionar';
-    btnPrincipal.style.opacity = '0.5';
-    btnPrincipal.style.cursor = 'not-allowed';
+    btnPrincipal.classList.add('is-disabled');
     reactionContainer.appendChild(btnPrincipal);
     reactionContainer.appendChild(menuReacciones);
     contenedor.appendChild(reactionContainer);
     contenedor.appendChild(resumenReacciones);
-    return; // No agregar eventos si no tiene permisos
+    return;
   }
 
-  // Eventos para mostrar menú al mantener presionado
-  btnPrincipal.addEventListener('mousedown', (e) => {
-    holdTimeout = setTimeout(() => {
-      isHolding = true;
-      showMenu();
-    }, 500); // 500ms para mostrar menú
-  });
-
-  btnPrincipal.addEventListener('mouseup', async (e) => {
-    clearTimeout(holdTimeout);
-    if (!isHolding) {
-      // 🔐 VERIFICAR PERMISOS ANTES DE PROCESAR
-      if (window.rolesService && !await window.rolesService.canModify()) {
-        alert('⚠️ Los invitados no pueden reaccionar a los mensajes.');
-        isHolding = false;
-        return;
-      }
-
-      // Click rápido - verificar estado actual del botón
-      const hasReacted = btnPrincipal.classList.contains('reacted');
-      appLog(`🎯 Estado del botón: ${hasReacted ? 'reaccionado' : 'no reaccionado'}`);
-
-      if (hasReacted) {
-        // Ya hay reacción mía, quitarla
-        const currentEmoji = await obtenerEmojiActual(mensajeId);
-        appLog('🗑️ Quitando mi reacción con click rápido:', currentEmoji);
-        await handleReaction(mensajeId, currentEmoji, btnPrincipal, contenedor, resumenReacciones);
-      } else {
-        // No hay reacción mía, agregar el emoji por defecto
-        const emojiToAdd = '❤️';
-        appLog('💕 Agregando reacción con click rápido:', emojiToAdd);
-        await handleReaction(mensajeId, emojiToAdd, btnPrincipal, contenedor, resumenReacciones);
-      }
-    }
-    isHolding = false;
-  });
-
-  btnPrincipal.addEventListener('mouseleave', () => {
-    clearTimeout(holdTimeout);
-    isHolding = false;
-  });
-
-  // Touch events para móvil
-  btnPrincipal.addEventListener('touchstart', (e) => {
-    holdTimeout = setTimeout(() => {
-      isHolding = true;
-      showMenu();
-    }, 500);
-  });
-
-  btnPrincipal.addEventListener('touchend', async (e) => {
-    clearTimeout(holdTimeout);
-    if (!isHolding) {
-      e.preventDefault();
-
-      // 🔐 VERIFICAR PERMISOS ANTES DE PROCESAR
-      if (window.rolesService && !await window.rolesService.canModify()) {
-        alert('⚠️ Los invitados no pueden reaccionar a los mensajes.');
-        isHolding = false;
-        return;
-      }
-
-      // Touch rápido - verificar estado actual del botón
-      const hasReacted = btnPrincipal.classList.contains('reacted');
-      appLog(`🎯 Estado del botón (touch): ${hasReacted ? 'reaccionado' : 'no reaccionado'}`);
-
-      if (hasReacted) {
-        const currentEmoji = await obtenerEmojiActual(mensajeId);
-        appLog('🗑️ Quitando mi reacción con touch rápido:', currentEmoji);
-        await handleReaction(mensajeId, currentEmoji, btnPrincipal, contenedor, resumenReacciones);
-      } else {
-        const emojiToAdd = '❤️';
-        appLog('💕 Agregando reacción con touch rápido:', emojiToAdd);
-        await handleReaction(mensajeId, emojiToAdd, btnPrincipal, contenedor, resumenReacciones);
-      }
-    }
-    isHolding = false;
-  });
+  let hideTimer = null;
 
   function showMenu() {
-    // Quitar "hidden" primero para poder medir su ancho real (display distinto de none)
-    menuReacciones.classList.remove('hidden');
+    clearTimeout(hideTimer);
+    cerrarOtrosMenusReaccion(menuReacciones);
 
-    // Centrar el menú sobre el botón y ajustar (clamp) para que no se corte
-    // en pantallas angostas. Se calcula en píxeles absolutos por JS en vez de
-    // usar `transform: translateX(calc(-50% + var(...)))`, porque al combinar
-    // una variable CSS dentro de un calc() de una propiedad con `transition`
-    // el navegador no siempre recalcula el valor mostrado.
+    menuReacciones.classList.remove('hidden', 'open-below');
     const contRect = reactionContainer.getBoundingClientRect();
+    const btnRect = btnPrincipal.getBoundingClientRect();
     const menuWidth = menuReacciones.offsetWidth;
-    let left = (contRect.width / 2) - (menuWidth / 2);
+    const menuHeight = menuReacciones.offsetHeight;
 
-    const margen = 8;
+    // Si no hay suficiente espacio arriba del botón, abrir hacia abajo
+    const espacioArriba = btnRect.top;
+    const abrirAbajo = espacioArriba < (menuHeight + 16);
+    menuReacciones.classList.toggle('open-below', abrirAbajo);
+
+    // Centrar horizontalmente respecto al botón y ajustar dentro de los límites de pantalla
+    let left = (btnRect.width / 2) - (menuWidth / 2);
+    const margen = 10;
     const menuLeftAbs = contRect.left + left;
     const menuRightAbs = menuLeftAbs + menuWidth;
+
     if (menuLeftAbs < margen) {
       left += margen - menuLeftAbs;
     } else if (menuRightAbs > window.innerWidth - margen) {
@@ -457,18 +441,55 @@ async function montarBotonesDeReaccion(contenedor, mensajeId, initialCounts = {}
     }
 
     menuReacciones.style.left = `${left}px`;
-    menuReacciones.classList.add('show');
+
+    // Posicionar flecha indicadora apuntando al centro del botón
+    const arrowLeft = Math.max(18, Math.min(menuWidth - 18, (btnRect.width / 2) - left));
+    menuReacciones.style.setProperty('--arrow-left', `${arrowLeft}px`);
+
+    requestAnimationFrame(() => {
+      if (btnPrincipal.getAttribute('aria-expanded') === 'true') {
+        menuReacciones.classList.add('show');
+      }
+    });
+    btnPrincipal.setAttribute('aria-expanded', 'true');
   }
 
   function hideMenu() {
+    clearTimeout(hideTimer);
     menuReacciones.classList.remove('show');
-    setTimeout(() => menuReacciones.classList.add('hidden'), 200);
+    btnPrincipal.setAttribute('aria-expanded', 'false');
+    hideTimer = setTimeout(() => {
+      if (!menuReacciones.classList.contains('show')) {
+        menuReacciones.classList.add('hidden');
+      }
+    }, 180);
   }
 
-  // Ocultar menú al hacer click fuera
-  document.addEventListener('click', (e) => {
-    if (!reactionContainer.contains(e.target)) {
+  // Al pulsar "Me encanta", abrir o cerrar el selector
+  btnPrincipal.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (btnPrincipal.getAttribute('aria-expanded') === 'true') {
       hideMenu();
+    } else {
+      showMenu();
+    }
+  });
+
+  menuReacciones.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+
+  // Ocultar menú al hacer click fuera o presionar Escape
+  document.addEventListener('click', (e) => {
+    if (!reactionContainer.contains(e.target) && btnPrincipal.getAttribute('aria-expanded') === 'true') {
+      hideMenu();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btnPrincipal.getAttribute('aria-expanded') === 'true') {
+      hideMenu();
+      btnPrincipal.focus();
     }
   });
 
@@ -479,20 +500,21 @@ async function montarBotonesDeReaccion(contenedor, mensajeId, initialCounts = {}
 }
 
 function updateMainButton(btn, emoji, hasReaction) {
-  const displayEmoji = emoji || '❤️';
-  const label = hasReaction ? (NOMBRES_REACCION[emoji] || 'Reaccionaste') : 'Reaccionar';
+  const label = hasReaction ? (NOMBRES_REACCION[emoji] || 'Me encanta') : 'Me encanta';
+  const badgeEmoji = hasReaction && emoji && emoji !== '❤️'
+    ? `<span class="reaction-selected-emoji" aria-hidden="true">${emoji}</span>`
+    : `<i class="fa-solid fa-heart" aria-hidden="true"></i>`;
 
   btn.innerHTML = `
-    <span class="reaction-emoji">${displayEmoji}</span>
+    <span class="reaction-btn-icon">${badgeEmoji}</span>
     <span class="reaction-text">${label}</span>
   `;
 
   btn.className = `btn-reaction-main ${hasReaction ? 'reacted' : ''}`;
-  appLog(`🔄 Botón actualizado - emoji: ${displayEmoji}, resaltado: ${hasReaction}`);
+  appLog(`🔄 Botón actualizado - emoji: ${emoji || '❤️'}, resaltado: ${hasReaction}`);
 }
 
-
-async function handleReaction(mensajeId, emoji, btnPrincipal, contenedor, resumenReacciones) {
+async function handleReaction(mensajeId, emoji, btnPrincipal, contenedor, resumenReacciones, menuReacciones) {
   try {
     btnPrincipal.disabled = true;
     appLog(`${emoji} Procesando reacción...`);
@@ -513,6 +535,7 @@ async function handleReaction(mensajeId, emoji, btnPrincipal, contenedor, resume
     ]);
 
     updateMainButton(btnPrincipal, miReaccion, !!miReaccion);
+    syncSelectedOption(menuReacciones, miReaccion);
     renderResumenReacciones(resumenReacciones, counts);
     showReactionFeedback(contenedor, result.action, emoji);
 
@@ -545,7 +568,7 @@ function showReactionFeedback(contenedor, action, emoji) {
   setTimeout(() => {
     feedback.classList.add('fade-out');
     setTimeout(() => feedback.remove(), 300);
-  }, 2000);
+  }, 1800);
 }
 
 // Exportar como módulo si el entorno lo permite
@@ -557,6 +580,9 @@ if (typeof window !== 'undefined') {
     obtenerEmojiActual,
     suscribirReacciones,
     montarBotonesDeReaccion,
+    updateMainButton,
+    renderResumenReacciones,
+    syncSelectedOption,
     DEFAULT_EMOJIS
   };
 }

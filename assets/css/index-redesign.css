@@ -1571,64 +1571,620 @@ body.page-mis-mensajes.tema-oscuro .cat-amor { --cat-color: #FB7185; }
 body.page-mis-mensajes.tema-oscuro .cat-nostalgia { --cat-color: #C084FC; }
 body.page-mis-mensajes.tema-oscuro .cat-motivacion { --cat-color: #34D399; }
 
+/* ==========================================================================
+   TARJETAS DE MENSAJES Y SISTEMA DE REACCIONES (MIS MENSAJES)
+   ========================================================================== */
+body.page-mis-mensajes .mensajes-personalizados {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 20px 0 24px;
+}
+
 body.page-mis-mensajes .mensaje-card.mensaje-personalizado {
-    background: var(--oc-surface-elevated);
-    border: 1px solid var(--oc-border);
-    box-shadow: var(--oc-shadow-sm);
+    position: relative;
+    padding: 18px 16px 16px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.5px solid rgba(214, 59, 155, 0.18);
+    box-shadow: 0 8px 24px rgba(80, 17, 62, 0.08);
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    overflow: visible;
+    animation: none;
+    transition: box-shadow 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+    will-change: auto;
 }
 
 body.page-mis-mensajes .mensaje-card.mensaje-personalizado:hover {
     transform: translateY(-2px);
-    box-shadow: var(--oc-shadow-hover);
-    border-color: var(--oc-border-strong);
+    box-shadow: 0 12px 28px rgba(141, 30, 104, 0.14);
+    border-color: rgba(214, 59, 155, 0.34);
 }
 
-body.page-mis-mensajes .texto-mensaje,
-body.page-mis-mensajes .mensaje-texto {
+body.page-mis-mensajes .mensaje-card.mensaje-personalizado:has(.reaction-menu.show) {
+    z-index: 30;
+}
+
+body.page-mis-mensajes.tema-oscuro .mensaje-card.mensaje-personalizado {
+    background: rgba(48, 15, 42, 0.88);
+    border-color: rgba(241, 139, 203, 0.22);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* A. Encabezado compacto */
+body.page-mis-mensajes .mensaje-header-personalizado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+body.page-mis-mensajes .mensaje-remitente-grupo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+body.page-mis-mensajes .mensaje-avatar-corazon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(244, 63, 122, 0.14), rgba(214, 59, 155, 0.10));
+    border: 1px solid rgba(214, 59, 155, 0.22);
+    color: #F43F7A;
+    font-size: 1.24rem;
+    line-height: 1;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    user-select: none;
+}
+
+body.page-mis-mensajes.tema-oscuro .mensaje-avatar-corazon {
+    background: rgba(241, 139, 203, 0.16);
+    border-color: rgba(241, 139, 203, 0.32);
+    color: #FB7185;
+}
+
+body.page-mis-mensajes .mensaje-meta-remitente {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+}
+
+body.page-mis-mensajes .mensaje-estado-titulo {
+    font-size: 0.92rem;
+    font-weight: 700;
     color: var(--oc-text);
-    line-height: 1.7;
+    line-height: 1.25;
+}
+
+body.page-mis-mensajes .mensaje-de-autor {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+    color: var(--oc-text-muted);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.page-mis-mensajes .mensaje-verificado {
+    color: #EC4899;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+}
+
+body.page-mis-mensajes.tema-oscuro .mensaje-verificado {
+    color: var(--oc-rosa-300);
 }
 
 body.page-mis-mensajes .badge-personalizado {
-    background: linear-gradient(135deg, var(--oc-accent), var(--oc-primary));
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #EC4899, #C02674);
+    color: #FFFFFF;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 3px 10px rgba(214, 59, 155, 0.24);
+}
+
+/* B. Contenido del mensaje */
+body.page-mis-mensajes .texto-mensaje,
+body.page-mis-mensajes .mensaje-texto {
+    font-family: var(--font-texto);
+    font-size: 0.98rem;
+    line-height: 1.62;
+    color: var(--oc-text);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    margin: 0 0 12px;
 }
 
 body.page-mis-mensajes .mensaje-nota-personalizado {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 0.88rem;
+    line-height: 1.45;
     color: var(--oc-text-secondary);
+    font-style: italic;
+    background: var(--oc-accent-soft);
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
 }
 
+body.page-mis-mensajes .mensaje-nota-personalizado i,
+body.page-mis-mensajes .mensaje-nota-personalizado svg {
+    color: var(--oc-accent);
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* C. Firma y fecha */
 body.page-mis-mensajes .mensaje-footer-personalizado {
-    border-top: 1px solid var(--oc-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(214, 59, 155, 0.16);
+}
+
+body.page-mis-mensajes.tema-oscuro .mensaje-footer-personalizado {
+    border-top-color: rgba(241, 139, 203, 0.2);
 }
 
 body.page-mis-mensajes .mensaje-firma {
-    color: var(--oc-rojo-acento);
+    font-family: var(--font-cuerpo);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #D63B7E;
+    line-height: 1.2;
 }
 
 body.page-mis-mensajes.tema-oscuro .mensaje-firma {
-    color: #E87991;
+    color: #FB7185;
 }
 
 body.page-mis-mensajes .mensaje-fecha-creacion {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
     color: var(--oc-text-muted);
+    margin-left: auto;
 }
 
+/* D. Estado compacto de reacciones y eliminar */
+body.page-mis-mensajes .reacciones-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 0;
+    border-top: none;
+}
+
+body.page-mis-mensajes .reacciones-container {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: relative;
+}
+
+body.page-mis-mensajes .reaction-main-container {
+    position: relative;
+    display: inline-flex;
+}
+
+body.page-mis-mensajes .btn-reaction-main {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #F43F7A, #DB2777);
+    color: #FFFFFF;
+    font-family: var(--font-texto);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(219, 39, 119, 0.28);
+    transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.page-mis-mensajes .btn-reaction-main:hover {
+    filter: brightness(1.05);
+    box-shadow: 0 6px 16px rgba(219, 39, 119, 0.36);
+}
+
+body.page-mis-mensajes .btn-reaction-main:active {
+    transform: scale(0.95);
+}
+
+body.page-mis-mensajes .btn-reaction-main.reacted {
+    background: linear-gradient(135deg, #E11D48, #BE185D);
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.36);
+}
+
+body.page-mis-mensajes .btn-reaction-main.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+body.page-mis-mensajes .btn-reaction-main:focus-visible {
+    outline: none;
+    box-shadow: var(--oc-focus-ring);
+}
+
+body.page-mis-mensajes .reaction-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.92rem;
+    line-height: 1;
+}
+
+body.page-mis-mensajes .reaction-selected-emoji {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+/* Cápsula del contador de reacciones */
+body.page-mis-mensajes .reaction-summary {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(244, 63, 122, 0.12);
+    border: 1px solid rgba(214, 59, 155, 0.22);
+    color: var(--oc-title);
+    font-size: 0.84rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+body.page-mis-mensajes .reaction-summary.visible {
+    display: inline-flex;
+}
+
+body.page-mis-mensajes.tema-oscuro .reaction-summary {
+    background: rgba(241, 139, 203, 0.16);
+    border-color: rgba(241, 139, 203, 0.28);
+    color: var(--oc-rosa-100);
+}
+
+body.page-mis-mensajes .resumen-emoji {
+    font-size: 0.98rem;
+    line-height: 1;
+}
+
+body.page-mis-mensajes .resumen-emoji + .resumen-emoji {
+    margin-left: -3px;
+}
+
+body.page-mis-mensajes .resumen-total {
+    line-height: 1;
+}
+
+/* Botón secundario discreto para eliminar */
 body.page-mis-mensajes .btn-eliminar-mensaje-vista {
-    background: rgba(245, 5, 65, 0.1);
-    color: var(--oc-rojo-acento);
-    border: 1px solid rgba(245, 5, 65, 0.3);
-    box-shadow: none;
-}
-
-body.page-mis-mensajes.tema-oscuro .btn-eliminar-mensaje-vista {
-    color: #E87991;
-    border-color: rgba(232, 121, 145, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #9D2454;
+    font-family: var(--font-texto);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    margin-left: auto;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
 }
 
 body.page-mis-mensajes .btn-eliminar-mensaje-vista:hover {
-    background: var(--oc-rojo-acento);
+    background: rgba(225, 29, 72, 0.10);
+    border-color: rgba(225, 29, 72, 0.24);
+    color: #BE123C;
+}
+
+body.page-mis-mensajes .btn-eliminar-mensaje-vista:active {
+    transform: scale(0.96);
+}
+
+body.page-mis-mensajes.tema-oscuro .btn-eliminar-mensaje-vista {
+    color: #FDA4AF;
+}
+
+body.page-mis-mensajes.tema-oscuro .btn-eliminar-mensaje-vista:hover {
+    background: rgba(251, 113, 133, 0.16);
+    border-color: rgba(251, 113, 133, 0.34);
+    color: #FFE4E6;
+}
+
+/* E. Selector flotante desplegado de reacciones */
+body.page-mis-mensajes .reaction-menu {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 0;
+    z-index: 60;
+    background: #FFFFFF;
+    border: 1px solid rgba(214, 59, 155, 0.20);
+    border-radius: 20px;
+    padding: 10px 12px 12px;
+    box-shadow: 0 14px 34px rgba(80, 17, 62, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 248px;
+    max-width: calc(100vw - 20px);
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    transform-origin: bottom center;
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+body.page-mis-mensajes .reaction-menu::after {
+    content: '';
+    position: absolute;
+    bottom: -7px;
+    left: var(--arrow-left, 50%);
+    transform: translateX(-50%) rotate(45deg);
+    width: 12px;
+    height: 12px;
+    background: #FFFFFF;
+    border-right: 1px solid rgba(214, 59, 155, 0.20);
+    border-bottom: 1px solid rgba(214, 59, 155, 0.20);
+}
+
+body.page-mis-mensajes .reaction-menu.open-below {
+    bottom: auto;
+    top: calc(100% + 12px);
+    transform: translateY(-8px) scale(0.96);
+    transform-origin: top center;
+}
+
+body.page-mis-mensajes .reaction-menu.open-below::after {
+    bottom: auto;
+    top: -7px;
+    border-right: none;
+    border-bottom: none;
+    border-left: 1px solid rgba(214, 59, 155, 0.20);
+    border-top: 1px solid rgba(214, 59, 155, 0.20);
+}
+
+body.page-mis-mensajes .reaction-menu.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+body.page-mis-mensajes .reaction-menu.hidden {
+    display: none;
+}
+
+body.page-mis-mensajes.tema-oscuro .reaction-menu {
+    background: #2C1028;
+    border-color: rgba(241, 139, 203, 0.30);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.50);
+}
+
+body.page-mis-mensajes.tema-oscuro .reaction-menu::after {
+    background: #2C1028;
+    border-color: rgba(241, 139, 203, 0.30);
+}
+
+body.page-mis-mensajes .reaction-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 2px;
+}
+
+body.page-mis-mensajes .reaction-menu-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--oc-text);
+    letter-spacing: 0.01em;
+}
+
+body.page-mis-mensajes .reaction-menu-close {
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--oc-text-muted);
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+body.page-mis-mensajes .reaction-menu-close:hover {
+    background: var(--oc-hover-bg);
+    color: var(--oc-title);
+}
+
+body.page-mis-mensajes .reaction-options-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+body.page-mis-mensajes .reaction-option {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    background: rgba(251, 224, 241, 0.45);
+    font-size: 1.38rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body.page-mis-mensajes .reaction-option:hover {
+    transform: translateY(-2px) scale(1.1);
+    background: rgba(214, 59, 155, 0.14);
+}
+
+body.page-mis-mensajes .reaction-option:active {
+    transform: scale(0.94);
+}
+
+body.page-mis-mensajes .reaction-option.is-selected {
+    background: rgba(244, 63, 122, 0.16);
+    border-color: #EC4899;
+    box-shadow: 0 2px 10px rgba(236, 72, 153, 0.22);
+    transform: scale(1.06);
+}
+
+body.page-mis-mensajes.tema-oscuro .reaction-option {
+    background: rgba(241, 139, 203, 0.10);
+}
+
+body.page-mis-mensajes.tema-oscuro .reaction-option.is-selected {
+    background: rgba(241, 139, 203, 0.24);
+    border-color: var(--oc-rosa-300);
+}
+
+body.page-mis-mensajes .reaction-feedback {
+    position: absolute;
+    top: -36px;
+    left: 0;
+    background: #21091D;
     color: #FFFFFF;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(33, 9, 29, 0.28);
+    animation: ocFeedbackShow 0.22s ease forwards;
+    z-index: 70;
+    pointer-events: none;
+}
+
+body.page-mis-mensajes .reaction-feedback.fade-out {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+@keyframes ocFeedbackShow {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 360px) {
+    body.page-mis-mensajes .mensaje-card.mensaje-personalizado {
+        padding: 15px 13px 14px;
+    }
+
+    body.page-mis-mensajes .badge-personalizado {
+        padding: 4px 10px;
+        font-size: 0.72rem;
+    }
+
+    body.page-mis-mensajes .btn-reaction-main {
+        padding: 7px 12px;
+        font-size: 0.82rem;
+        min-height: 36px;
+    }
+
+    body.page-mis-mensajes .reaction-summary {
+        padding: 5px 9px;
+        font-size: 0.8rem;
+    }
+
+    body.page-mis-mensajes .btn-eliminar-mensaje-vista {
+        padding: 6px 8px;
+        font-size: 0.8rem;
+    }
+
+    body.page-mis-mensajes .reaction-menu {
+        min-width: 224px;
+        padding: 9px 10px 10px;
+    }
+
+    body.page-mis-mensajes .reaction-option {
+        width: 38px;
+        height: 38px;
+        font-size: 1.24rem;
+    }
+}
+
+@media (min-width: 768px) {
+    body.page-mis-mensajes .mensaje-card.mensaje-personalizado {
+        padding: 22px 24px 18px;
+    }
+
+    body.page-mis-mensajes .mensaje-texto {
+        font-size: 1.04rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.page-mis-mensajes .mensaje-card.mensaje-personalizado,
+    body.page-mis-mensajes .btn-reaction-main,
+    body.page-mis-mensajes .btn-eliminar-mensaje-vista,
+    body.page-mis-mensajes .reaction-menu,
+    body.page-mis-mensajes .reaction-option,
+    body.page-mis-mensajes .reaction-feedback {
+        transition: none !important;
+        animation: none !important;
+    }
 }
 
 body.page-mis-mensajes .mensaje-vacio-grande {
