@@ -574,9 +574,8 @@ class FormularioMensajes {
 
         // Enviar también Web Push si pushService está disponible (no bloqueante)
         if (window.pushService && typeof window.pushService.sendPushNotification === 'function') {
-            const pushUrl = window.location.pathname.includes('/views/')
-                ? `./mis-mensajes.html?mensaje=${encodeURIComponent(mensajeId)}`
-                : `./views/mis-mensajes.html?mensaje=${encodeURIComponent(mensajeId)}`;
+            // Ruta siempre relativa a la raíz del Service Worker (scope)
+            const pushUrl = `./views/mis-mensajes.html?mensaje=${encodeURIComponent(mensajeId)}`;
 
             await Promise.allSettled(
                 recipientIds.map(recipientId =>

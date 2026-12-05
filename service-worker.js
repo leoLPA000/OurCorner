@@ -10,7 +10,7 @@
  * - Gestión de eventos Web Push y Notification Click.
  */
 
-const CACHE_VERSION = 'ourcorner-v1.0.20';
+const CACHE_VERSION = 'ourcorner-v1.0.21';
 const STATIC_CACHE = `ourcorner-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `ourcorner-pages-${CACHE_VERSION}`;
 const ASSETS_CACHE = `ourcorner-assets-${CACHE_VERSION}`;
@@ -309,7 +309,8 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
 
-    const targetUrl = event.notification.data?.url || './index.html';
+    const rawTargetUrl = event.notification.data?.url || './index.html';
+    const targetUrl = new URL(rawTargetUrl.replace(/^\/+/, './'), self.registration.scope).href;
 
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true })
@@ -317,8 +318,10 @@ self.addEventListener('notificationclick', (event) => {
                 // Si ya hay una ventana abierta de OurCorner, enfocarla
                 for (const client of clientList) {
                     if ('focus' in client) {
-                        if (client.url.includes('OurCorner') || client.url.includes(self.registration.scope)) {
-                            client.navigate(targetUrl);
+                        if (client.url.includes('OurCorner') || client.url.startsWith(self.registration.scope)) {
+                            if ('navigate' in client) {
+                                client.navigate(targetUrl).catch(() => {});
+                            }
                             return client.focus();
                         }
                     }
