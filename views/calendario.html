@@ -855,7 +855,7 @@
                     recipient_id: taggedUserId,
                     sender_id: sbUser.id,
                     tipo: 'calendario_invitacion',
-                    payload: { evento_id: data.id, fecha: date, titulo: title || 'Sin título' }
+                    payload: { origen: 'calendario', evento_id: data.id, fecha: date, titulo: title || 'Sin título' }
                 });
             }
 

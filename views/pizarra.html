@@ -1702,7 +1702,7 @@
           recipient_id: recipientId,
           sender_id: currentUser.id,
           tipo: 'pizarra_compartida',
-          payload: { pizarra_id: lastSavedId }
+          payload: { origen: 'pizarra', pizarra_id: lastSavedId }
         });
         if (error) throw error;
         document.getElementById('shareModal').style.display = 'none';

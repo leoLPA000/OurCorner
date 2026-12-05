@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="assets/css/estilos.css">
     <link rel="stylesheet" href="assets/css/boton-navidad.css">
     <link rel="stylesheet" href="assets/css/menu-flotante.css?v=4">
-    <link rel="stylesheet" href="assets/css/index-redesign.css?v=8">
+    <link rel="stylesheet" href="assets/css/index-redesign.css?v=15">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <!-- Fuentes -->
@@ -229,7 +229,7 @@
     <script src="assets/js/services/musicaService.js?v=4"></script>
     <script src="assets/js/controllers/galeriaController.js?v=4"></script>
     <script src="assets/js/ui/darkMode.js?v=5"></script>
-    <script src="assets/js/controllers/mensajesController.js?v=4"></script>
+    <script src="assets/js/controllers/mensajesController.js?v=6"></script>
     <script>
         // Contador de días juntos
         function calcularDiasJuntos() {
@@ -456,6 +456,13 @@
             const list = document.getElementById('notifList');
             const markAllBtn = document.getElementById('markAllRead');
             let notifData = [];
+            let currentUserId = null;
+            let subscribedUserId = null;
+            let notifChannel = null;
+
+            const esc = (v) => (typeof window.escapeHtml === 'function')
+                ? window.escapeHtml(v == null ? '' : String(v))
+                : String(v == null ? '' : v).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
             // Abrir/cerrar panel al hacer clic en la campana
             bell.addEventListener('click', e => {
@@ -481,23 +488,44 @@
                     const unreadClass = n.leida ? '' : ' unread';
                     const dot = n.leida ? '' : '<span class="notif-dot" aria-hidden="true"></span>';
 
-                    let iconHtml, titulo, linkHtml;
-                    if (n.tipo === 'calendario_invitacion') {
-                        const tituloEvento = n.payload?.titulo || 'Evento';
-                        const fechaEvento = n.payload?.fecha ? ` · ${n.payload.fecha}` : '';
-                        const eventoId = n.payload?.evento_id || '';
+                    let iconHtml, titulo, hrefUrl, actionLabel;
+                    const origen = n.payload?.origen;
+                    const esMensaje = n.tipo === 'mensaje_etiqueta' || origen === 'mensajes' || Boolean(n.payload?.mensaje_id);
+                    const esCalendario = n.tipo === 'calendario_invitacion' || origen === 'calendario' || Boolean(n.payload?.evento_id);
+                    const esPizarra = n.tipo === 'pizarra_compartida' || origen === 'pizarra' || Boolean(n.payload?.pizarra_id);
+
+                    if (esMensaje) {
+                        const autor = esc(n.payload?.autor || 'Alguien');
+                        const mensajeId = n.payload?.mensaje_id ? encodeURIComponent(n.payload.mensaje_id) : '';
+                        iconHtml = '<i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i>';
+                        titulo = `Mensaje de ${autor}`;
+                        hrefUrl = mensajeId ? `views/mis-mensajes.html?mensaje=${mensajeId}` : 'views/mis-mensajes.html';
+                        actionLabel = 'Ver mensaje →';
+                    } else if (esCalendario) {
+                        const tituloEvento = esc(n.payload?.titulo || 'Evento');
+                        const fechaEvento = n.payload?.fecha ? ` · ${esc(n.payload.fecha)}` : '';
+                        const eventoId = encodeURIComponent(n.payload?.evento_id || '');
                         iconHtml = '<i class="fa-solid fa-calendar-days" aria-hidden="true"></i>';
                         titulo = `Evento compartido: ${tituloEvento}${fechaEvento}`;
-                        linkHtml = `<a href="views/calendario.html?evento=${eventoId}" class="notif-link">Ver evento →</a>`;
-                    } else {
-                        const pizarraId = n.payload?.pizarra_id;
+                        hrefUrl = `views/calendario.html?evento=${eventoId}`;
+                        actionLabel = 'Ver evento →';
+                    } else if (esPizarra) {
+                        const pizarraId = n.payload?.pizarra_id ? encodeURIComponent(n.payload.pizarra_id) : '';
                         iconHtml = '<i class="fa-solid fa-palette" aria-hidden="true"></i>';
                         titulo = 'Dibujo compartido';
-                        linkHtml = pizarraId ? `<a href="views/pizarra.html?pizarra=${pizarraId}" class="notif-link">Ver dibujo →</a>` : '';
+                        hrefUrl = pizarraId ? `views/pizarra.html?pizarra=${pizarraId}` : '';
+                        actionLabel = pizarraId ? 'Ver dibujo →' : '';
+                    } else {
+                        iconHtml = '<i class="fa-solid fa-bell" aria-hidden="true"></i>';
+                        titulo = 'Nueva notificación';
+                        hrefUrl = '';
+                        actionLabel = '';
                     }
 
+                    const linkHtml = hrefUrl ? `<span class="notif-link">${actionLabel}</span>` : '';
+
                     return `
-                <div class="notif-item${unreadClass}">
+                <div class="notif-item${unreadClass}" data-notif-id="${esc(n.id)}" data-href="${esc(hrefUrl)}" role="button" tabindex="0">
                     <span class="notif-icon">${iconHtml}</span>
                     <div class="notif-body">
                         <div class="notif-title">${titulo}</div>
@@ -509,6 +537,46 @@
                 }).join('');
             }
 
+            async function deleteReadNotif(notifId) {
+                if (!currentUserId || !notifId) return;
+                notifData = notifData.filter(n => String(n.id) !== String(notifId));
+                renderNotifs();
+
+                const { error } = await sb.from('notificaciones')
+                    .delete()
+                    .eq('id', notifId)
+                    .eq('recipient_id', currentUserId);
+
+                if (error) {
+                    // Fallback si aún no se aplicó la política RLS DELETE
+                    await sb.from('notificaciones')
+                        .update({ leida: true })
+                        .eq('id', notifId)
+                        .eq('recipient_id', currentUserId);
+                }
+            }
+
+            list.addEventListener('click', async (e) => {
+                const item = e.target.closest('.notif-item[data-notif-id]');
+                if (!item) return;
+                const notifId = item.dataset.notifId;
+                const href = item.dataset.href;
+                await deleteReadNotif(notifId);
+                if (href) {
+                    window.location.href = href;
+                }
+            });
+
+            list.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    const item = e.target.closest('.notif-item[data-notif-id]');
+                    if (item) {
+                        e.preventDefault();
+                        item.click();
+                    }
+                }
+            });
+
             async function fetchNotifs(userId) {
                 const { data, error } = await sb.from('notificaciones')
                     .select('*').eq('recipient_id', userId)
@@ -516,23 +584,42 @@
                 if (!error && data) { notifData = data; renderNotifs(); }
             }
 
-            async function markAllRead(userId) {
-                await sb.from('notificaciones')
-                    .update({ leida: true })
-                    .eq('recipient_id', userId).eq('leida', false);
-                notifData = notifData.map(n => ({ ...n, leida: true }));
+            async function markAllRead() {
+                if (!currentUserId) return;
+                const prev = notifData;
+                notifData = [];
                 renderNotifs();
+
+                const { error } = await sb.from('notificaciones')
+                    .delete()
+                    .eq('recipient_id', currentUserId);
+
+                if (error) {
+                    await sb.from('notificaciones')
+                        .update({ leida: true })
+                        .eq('recipient_id', currentUserId).eq('leida', false);
+                    notifData = prev.map(n => ({ ...n, leida: true }));
+                    renderNotifs();
+                }
             }
 
+            markAllBtn.addEventListener('click', markAllRead);
+
             function subscribeRealtime(userId) {
-                sb.channel('notif-' + userId)
+                if (subscribedUserId === userId) return;
+                if (notifChannel && sb.removeChannel) {
+                    sb.removeChannel(notifChannel);
+                }
+                subscribedUserId = userId;
+                notifChannel = sb.channel('notif-' + userId)
                     .on('postgres_changes', {
                         event: 'INSERT', schema: 'public', table: 'notificaciones',
                         filter: `recipient_id=eq.${userId}`
                     }, payload => {
-                        notifData.unshift(payload.new);
-                        renderNotifs();
-                        // Animar campana
+                        if (!notifData.some(n => n.id === payload.new.id)) {
+                            notifData.unshift(payload.new);
+                            renderNotifs();
+                        }
                         bell.style.transform = 'rotate(-15deg)';
                         setTimeout(() => bell.style.transform = 'rotate(15deg)', 150);
                         setTimeout(() => bell.style.transform = 'rotate(0deg)', 300);
@@ -540,29 +627,32 @@
                     .subscribe();
             }
 
-            // Esperar sesión activa
-            sb.auth.getSession().then(({ data: { session } }) => {
-                if (!session) return;
-                const userId = session.user.id;
-                container.style.display = 'block';
-                document.body.classList.add('has-notif');
-                fetchNotifs(userId);
-                subscribeRealtime(userId);
-                markAllBtn.addEventListener('click', () => markAllRead(userId));
-            });
-
-            // También reaccionar a cambios de sesión (login/logout)
-            sb.auth.onAuthStateChange((event, session) => {
-                if (session) {
+            function activarUsuario(session) {
+                if (session?.user) {
+                    currentUserId = session.user.id;
                     container.style.display = 'block';
                     document.body.classList.add('has-notif');
-                    fetchNotifs(session.user.id);
-                    subscribeRealtime(session.user.id);
+                    fetchNotifs(currentUserId);
+                    subscribeRealtime(currentUserId);
                 } else {
+                    currentUserId = null;
+                    subscribedUserId = null;
+                    if (notifChannel && sb.removeChannel) {
+                        sb.removeChannel(notifChannel);
+                        notifChannel = null;
+                    }
                     container.style.display = 'none';
                     document.body.classList.remove('has-notif');
                     notifData = [];
                 }
+            }
+
+            sb.auth.getSession().then(({ data: { session } }) => {
+                activarUsuario(session);
+            });
+
+            sb.auth.onAuthStateChange((_event, session) => {
+                activarUsuario(session);
             });
         })();
     </script>

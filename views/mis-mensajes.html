@@ -20,7 +20,7 @@
     <!-- Estilos -->
     <link rel="stylesheet" href="../assets/css/estilos.css">
     <link rel="stylesheet" href="../assets/css/boton-navidad.css">
-    <link rel="stylesheet" href="../assets/css/index-redesign.css?v=14">
+    <link rel="stylesheet" href="../assets/css/index-redesign.css?v=15">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <!-- Fuentes -->
@@ -161,7 +161,7 @@
     <script src="../assets/js/services/musicaService.js?v=4"></script>
     <script src="../assets/js/controllers/galeriaController.js?v=4"></script>
     <script src="../assets/js/ui/darkMode.js?v=5"></script>
-    <script src="../assets/js/controllers/mensajesController.js?v=4"></script>
+    <script src="../assets/js/controllers/mensajesController.js?v=6"></script>
     <script src="../assets/js/models/reaccionesModel.js?v=14"></script>
 
     <script>
@@ -426,8 +426,27 @@
                     ? mensajesOrdenados
                     : mensajesOrdenados.filter(m => m.categoria === filtro);
 
+                const targetMensajeId = window.__targetMensajeNotifId || null;
+                if (targetMensajeId) {
+                    const idx = mensajesFiltradosActuales.findIndex(m => String(m.id) === String(targetMensajeId));
+                    if (idx >= 0) {
+                        paginaActual = Math.floor(idx / MENSAJES_POR_PAGINA) + 1;
+                    }
+                }
+
                 modoOfflineActivo = false;
                 await renderizarPaginaMensajes(paginaActual, { scroll: false });
+
+                if (targetMensajeId) {
+                    window.__targetMensajeNotifId = null;
+                    const cardEl = document.querySelector(`.mensaje-card[data-id="${CSS.escape(String(targetMensajeId))}"]`);
+                    if (cardEl) {
+                        cardEl.classList.add('mensaje-destacado');
+                        cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        setTimeout(() => cardEl.classList.remove('mensaje-destacado'), 3000);
+                    }
+                    limpiarNotificacionMensajeLeido(targetMensajeId);
+                }
 
             } catch (err) {
                 console.error('❌ Error al cargar mensajes:', err);
@@ -597,8 +616,43 @@
             });
         }
 
+        async function limpiarNotificacionMensajeLeido(mensajeId) {
+            try {
+                if (!window.supabaseClient || !mensajeId) return;
+                const { data: { session } } = await window.supabaseClient.auth.getSession();
+                if (!session?.user?.id) return;
+
+                const { error } = await window.supabaseClient
+                    .from('notificaciones')
+                    .delete()
+                    .eq('recipient_id', session.user.id)
+                    .eq('tipo', 'mensaje_etiqueta')
+                    .filter('payload->>mensaje_id', 'eq', String(mensajeId));
+
+                if (error) {
+                    await window.supabaseClient
+                        .from('notificaciones')
+                        .update({ leida: true })
+                        .eq('recipient_id', session.user.id)
+                        .eq('tipo', 'mensaje_etiqueta')
+                        .filter('payload->>mensaje_id', 'eq', String(mensajeId));
+                }
+            } catch (e) {
+                console.warn('No se pudo limpiar notificación leída:', e);
+            }
+        }
+
+        // Exponer recarga para mensajesController
+        window.cargarMensajes = () => cargarMensajesPersonalizados({ reiniciarPagina: true });
+
         // Cargar al inicio
         document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const mensajeParam = params.get('mensaje');
+            if (mensajeParam) {
+                window.__targetMensajeNotifId = mensajeParam;
+            }
+
             initFiltroCategoriaDropdown();
             cargarMensajesPersonalizados({ reiniciarPagina: true });
 

@@ -10,7 +10,7 @@
  * - Gestión de eventos Web Push y Notification Click.
  */
 
-const CACHE_VERSION = 'ourcorner-v1.0.17';
+const CACHE_VERSION = 'ourcorner-v1.0.20';
 const STATIC_CACHE = `ourcorner-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `ourcorner-pages-${CACHE_VERSION}`;
 const ASSETS_CACHE = `ourcorner-assets-${CACHE_VERSION}`;
@@ -175,7 +175,7 @@ self.addEventListener('fetch', (event) => {
  */
 async function networkFirstNavigation(request) {
     try {
-        const networkResponse = await fetch(request);
+        const networkResponse = await fetch(request, { cache: 'no-cache' });
         if (networkResponse && networkResponse.status === 200) {
             const cache = await caches.open(PAGES_CACHE);
             cache.put(request, networkResponse.clone());
